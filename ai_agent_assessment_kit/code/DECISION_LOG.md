@@ -527,3 +527,18 @@ These supersede DEC-002, 003, 013, 014, 015, 019 and 020, revise DEC-008, and ke
 - Risks / downsides: Sign-up reveals whether an email is registered (unavoidable when it must report duplicates); no email verification or password reset (not requested); the 14-day session age is a proposal.
 - Validation / evidence: PROJECT_CONTEXT "Verification evidence" (98 backend tests, 25 frontend tests, live run).
 - Revisit if: A mobile or third-party client needs token auth; account takeover protection (lockout, email verification) becomes a requirement.
+
+
+## Phases 6 to 9 entries — 2026-12-19
+
+### DEC-030 — Phase 6 build choices
+- Reader endpoints are keyed by book id and scoped to the caller, so another user's library entry or bookmark is "not found" (no id to guess). Bookmarks and ratings need the book in the library (so BR-12 removal is clean). A page turn is sent by a one-at-a-time queue that sends only the newest page (AC-030). Opening a book never records an event; only page turns do (BR-07).
+- TanStack Query was not added: a 40-line `useResource` hook covers the few lists. Typed API responses come from the generated OpenAPI types; one documented cast in `apiJson`.
+- Playwright and axe were not run (time). Browser checks were done in the browser pane and by scripted HTTP.
+
+### DEC-031 — Phase 7: improvement chosen
+- Ranked: (1) login/sign-up rate limits, API security headers and a request-size cap (user value: protects accounts; effort small; risk low); (2) reader font size and theme (nice, but needs a stored preference and NFR-012 forbids browser storage; deferred); (3) reading streaks (low value for the demo). Chose (1). Rejected 2 and 3.
+- Limit: counters are in process memory and keyed by the client address, so behind a proxy they need `X-Forwarded-For` handling and a shared cache. Recorded as a risk.
+
+### DEC-032 — Phase 8: QA outcome
+- Defects found and fixed: logout claimed success when the server call failed (High, fixed in M1); no cap on request body size (Medium, fixed: 413); no login throttling (Medium, fixed). Open: see `docs/ASSESSMENT.md`.

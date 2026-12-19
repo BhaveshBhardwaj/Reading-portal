@@ -49,57 +49,57 @@ Distinguish verified facts from assumptions.
 - [x] FR-005: The first Admin is created by seed/config, never by public sign-up. [A-01]
 
 **Books (Admin)**
-- [ ] FR-006: Create a book: title, author, category, cover image, content as ordered pages (at least 1). [A-02, A-03]
-- [ ] FR-007: View books (admin list and detail).
-- [ ] FR-008: Update book fields and its pages.
-- [ ] FR-009: Delete a book, with confirmation. Dependent data is removed (see BR-12).
+- [x] FR-006: Create a book: title, author, category, cover image, content as ordered pages (at least 1). [A-02, A-03]
+- [x] FR-007: View books (admin list and detail).
+- [x] FR-008: Update book fields and its pages.
+- [x] FR-009: Delete a book, with confirmation. Dependent data is removed (see BR-12).
 
 **Users (Admin)**
-- [ ] FR-010: Create a user (name, email, password, role).
-- [ ] FR-011: View users (list and detail). Passwords and hashes are never shown.
-- [ ] FR-012: Update a user (name, email, role, optional new password).
-- [ ] FR-013: Delete a user, with confirmation. Their data is removed. An Admin cannot delete themself or remove the last Admin (BR-13).
+- [x] FR-010: Create a user (name, email, password, role).
+- [x] FR-011: View users (list and detail). Passwords and hashes are never shown.
+- [x] FR-012: Update a user (name, email, role, optional new password).
+- [x] FR-013: Delete a user, with confirmation. Their data is removed. An Admin cannot delete themself or remove the last Admin (BR-13).
 
 **My Library (Reader)**
-- [ ] FR-014: Add a book to the library (no duplicates).
-- [ ] FR-015: View own library with status and progress.
-- [ ] FR-016: Update a book's status (Pending / Reading / Completed).
-- [ ] FR-017: Remove a book from the library, with confirmation (BR-12).
+- [x] FR-014: Add a book to the library (no duplicates).
+- [x] FR-015: View own library with status and progress.
+- [x] FR-016: Update a book's status (Pending / Reading / Completed).
+- [x] FR-017: Remove a book from the library, with confirmation (BR-12).
 
 **Bookmarks and ratings (Reader)**
-- [ ] FR-018: Create a bookmark on a page of a book (optional note). [A-08]
-- [ ] FR-019: View own bookmarks (per book and across books).
-- [ ] FR-020: Update a bookmark (its note). [A-08]
-- [ ] FR-021: Delete a bookmark.
-- [ ] FR-022: Give a 1 to 5 rating to a book.
-- [ ] FR-023: Change that rating. (No rating delete: not requested.)
+- [x] FR-018: Create a bookmark on a page of a book (optional note). [A-08]
+- [x] FR-019: View own bookmarks (per book and across books).
+- [x] FR-020: Update a bookmark (its note). [A-08]
+- [x] FR-021: Delete a bookmark.
+- [x] FR-022: Give a 1 to 5 rating to a book.
+- [x] FR-023: Change that rating. (No rating delete: not requested.)
 
 **Browse, search, read**
-- [ ] FR-024: Browse the catalog (paginated list with cover, title, author, category).
-- [ ] FR-025: Search by title or author; filter by category.
-- [ ] FR-026: Open a book and read one page at a time with Next and Previous.
-- [ ] FR-027: Save the current page on the server on every page change.
-- [ ] FR-028: Reopening a book resumes at the saved page, across logout, sessions and devices.
-- [ ] FR-029: Status updates automatically: first open moves Pending to Reading; reaching the last page moves to Completed (BR-03). [A-05]
-- [ ] FR-030: Reader home shows "Continue Reading": each Reading book with "page X of Y", percent complete, and a Resume action.
+- [x] FR-024: Browse the catalog (paginated list with cover, title, author, category).
+- [x] FR-025: Search by title or author; filter by category.
+- [x] FR-026: Open a book and read one page at a time with Next and Previous.
+- [x] FR-027: Save the current page on the server on every page change.
+- [x] FR-028: Reopening a book resumes at the saved page, across logout, sessions and devices.
+- [x] FR-029: Status updates automatically: first open moves Pending to Reading; reaching the last page moves to Completed (BR-03). [A-05]
+- [x] FR-030: Reader home shows "Continue Reading": each Reading book with "page X of Y", percent complete, and a Resume action.
 
 **Dashboards**
-- [ ] FR-031: Reader dashboard shows counts of Completed, In progress, Pending books.
-- [ ] FR-032: Reader dashboard shows total pages read (BR-06).
-- [ ] FR-033: Reader dashboard shows a progress bar per book.
-- [ ] FR-034: Admin dashboard shows total users, active users (read in last 7 days), total books, books currently being read.
-- [ ] FR-035: Admin dashboard shows most-read books (BR-08).
-- [ ] FR-036: Admin dashboard shows simple charts of reading activity (at least pages read per day for 7 days, and most-read books).
+- [x] FR-031: Reader dashboard shows counts of Completed, In progress, Pending books.
+- [x] FR-032: Reader dashboard shows total pages read (BR-06).
+- [x] FR-033: Reader dashboard shows a progress bar per book.
+- [x] FR-034: Admin dashboard shows total users, active users (read in last 7 days), total books, books currently being read.
+- [x] FR-035: Admin dashboard shows most-read books (BR-08).
+- [x] FR-036: Admin dashboard shows simple charts of reading activity (at least pages read per day for 7 days, and most-read books).
 
 **Persistence**
-- [ ] FR-037: All data lives in a backend database and survives restarts.
+- [x] FR-037: All data lives in a backend database and survives restarts.
 
 ### Should
-- [ ] FR-038: Seed/demo data: 1 Admin, 2 to 3 Readers, 6 to 8 books with page content, and 2 weeks of reading history so charts are not empty.
-- [ ] FR-039: Show each book's average rating and rating count.
-- [ ] FR-040: Admin search/filter on the books and users lists.
-- [ ] FR-041: Login rate limiting; password strength hint; "page X of Y" jump or keyboard arrows in the reader.
-- [ ] FR-042: Responsive, accessible layout (see NFR-008).
+- [x] FR-038: Seed/demo data: 1 Admin, 2 to 3 Readers, 6 to 8 books with page content, and 2 weeks of reading history so charts are not empty.
+- [x] FR-039: Show each book's average rating and rating count.
+- [x] FR-040: Admin search/filter on the books and users lists.
+- [x] FR-041: Login rate limiting; password strength hint; "page X of Y" jump or keyboard arrows in the reader.
+- [x] FR-042: Responsive, accessible layout (see NFR-008).
 - [ ] FR-043 (new in R2, Should): optional chapter title on a page; a table of contents in the reader built from those titles; jump to a chapter or a page number.
 > Revision R2 (2026-12-19) moved all Should items (FR-038 to FR-043) into scope; see "Scope changes in R2".
 
@@ -213,61 +213,61 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 | AC-006 | FR-004 | Every protected endpoint returns 401 without a session; every admin endpoint returns 403 to a Reader | API test (route-by-route) | Partly: the guards, the 401 behaviour and a route sweep that fails if any route omits permissions are tested on the auth routes and on test-only role endpoints; re-checked as each real endpoint is added |
 | AC-007 | FR-004 | Reader-only endpoints (library, bookmarks, ratings, progress) return 403 to an Admin | API test | Partly: Admin refused on a Reader-only guard (tested on a probe endpoint); re-checked on the real Reader endpoints |
 | AC-008 | FR-005 | On a fresh database, the seed produces one Admin who can log in; credentials come from configuration documented in the README | Manual + DB check | Passed on a throwaway database (`seed_admin` creates one Admin who logs in; re-running changes nothing). Not run against the cloud database |
-| AC-009 | FR-006,007 | Admin creates a book with all fields and 3 or more pages; it appears in the admin list and the catalog and survives a restart | Manual + API test | Not tested |
-| AC-010 | FR-006 | Missing title/author/category, zero pages, over-limit text or a malformed cover URL is rejected | API test | Not tested |
-| AC-011 | FR-008 | Admin edits fields and page text; a Reader sees the change on the next load | Manual | Not tested |
-| AC-012 | FR-009, BR-12 | Admin deletes a book after confirmation; the book and its pages, entries, bookmarks, ratings and activity are gone; no orphan rows | Manual + DB check | Not tested |
-| AC-013 | FR-006 to 009 | A Reader cannot create, update or delete a book | API test | Not tested |
-| AC-014 | FR-010 | Admin creates a user with a chosen role; that user can log in | Manual + API test | Not tested |
-| AC-015 | FR-011 | User list, detail and API responses never contain a password or hash | API test + manual | Not tested |
-| AC-016 | FR-012 | Admin updates name, email, role and password; a duplicate email is rejected; the new password works and the old one does not | API test | Not tested |
-| AC-017 | FR-013, BR-12 | Admin deletes a Reader after confirmation; their data is gone, they cannot log in, and their open session no longer works | Manual + API test | Not tested |
-| AC-018 | BR-13 | Admin cannot delete themself or delete/demote the last Admin | API test | Not tested |
-| AC-019 | FR-014, BR-02 | Adding a book creates an entry with status Pending and 0% progress; adding it again does not create a duplicate | API test | Not tested |
-| AC-020 | FR-015, NFR-002 | The library lists only the caller's entries; another user's entry id returns 403 or 404 | API test | Not tested |
-| AC-021 | FR-016 | Status can be changed to Pending, Reading or Completed and persists; any other value is rejected | API test | Not tested |
-| AC-022 | FR-017, BR-12 | Removing a book deletes only that Reader's entry, progress, bookmarks and rating for it; other Readers are unaffected | Manual + DB check | Not tested |
-| AC-023 | FR-024 | The catalog shows cover, title, author, category; it is paginated with a capped page size | Manual + API test | Not tested |
-| AC-024 | FR-025 | Search matches title or author case-insensitively; the category filter works alone and combined; no results shows an empty state | Manual + API test | Not tested |
-| AC-025 | NFR-003 | Search text such as `' OR 1=1 --`, `%` and `<script>` is treated as literal text with no error | API test | Not tested |
-| AC-026 | FR-026 | A new Reader opening a book sees "Page 1 of N"; Next goes to 2; Previous returns to 1 | Manual + UI test | Not tested |
-| AC-027 | FR-026 | Previous is disabled on page 1 and Next on the last page; the API rejects out-of-range pages | Manual + API test | Not tested |
-| AC-028 | FR-027 | Each page change is stored on the server (visible through the API or DB) without relying on browser storage | API test + DB check | Not tested |
-| AC-029 | FR-028 | After logout and login, and in a second browser profile with the same account, the book reopens on the last page | Manual (2 profiles) | Not tested |
-| AC-030 | FR-027 | After 10 rapid Next clicks, reloading shows the page that was displayed last | Manual / UI test | Not tested |
-| AC-031 | NFR-007 | If the save call fails (server stopped), the UI shows an error and does not claim the page was saved | Manual | Not tested |
-| AC-032 | BR-03, FR-029 | First open moves Pending to Reading; reaching the last page sets Completed and 100%; going back does not revert it | API test + manual | Not tested |
-| AC-033 | BR-14 | Opening a book not in the library adds it with status Reading | API test | Not tested |
-| AC-034 | BR-04 | After an Admin cuts a book below a Reader's saved page, the Reader resumes at the last available page with no error | API test | Not tested |
-| AC-035 | NFR-003 | HTML typed into book text, title, author or note is displayed as text and never executed; an unknown book id shows a not-found page | Manual + API test | Not tested |
-| AC-036 | FR-030, BR-05 | Home lists only Reading books with "page X of Y", floor percent (45 of 200 shows 22%), and a Resume button that opens that page; there is an empty state | Manual + API test | Not tested |
-| AC-037 | FR-018,019 | A Reader bookmarks a page (with or without a note); it appears in the list and opens that page | Manual + API test | Not tested |
-| AC-038 | BR-11 | A duplicate bookmark or an out-of-range page is rejected | API test | Not tested |
-| AC-039 | FR-020,021 | A Reader can update a note and delete a bookmark; another user's bookmark id returns 403 or 404 | API test | Not tested |
-| AC-040 | FR-022,023, BR-10 | A rating of 1 to 5 is saved; changing it replaces the old one; 0, 6, 3.5 and text are rejected | API test | Not tested |
-| AC-041 | FR-022 | A rating persists after logout and login | Manual | Not tested |
-| AC-042 | FR-031 | Completed, In progress and Pending counts match the library statuses for known seed data and sum to the library size | API test | Not tested |
-| AC-043 | FR-032, BR-06 | Total pages read matches a hand-computed value for known seed data; a new Reader shows 0 | API test | Not tested |
-| AC-044 | FR-033, NFR-008 | Each library book has a progress bar whose value equals its percent and which also shows "page X of Y" as text | Manual | Not tested |
-| AC-045 | FR-034 | Total users and total books match direct DB counts; the dashboard is Admin-only | API test + DB check | Not tested |
-| AC-046 | FR-034, BR-07 | Active users counts a user with a page turn 6 days ago but not one at 8 days ago (boundary test with seeded events) | API test | Not tested |
-| AC-047 | FR-034, BR-09 | Books currently being read equals the number of distinct books with a Reading entry | API test | Not tested |
-| AC-048 | FR-035, BR-08 | Most-read list is ordered per BR-08, has a fixed top N, and ties are deterministic | API test | Not tested |
-| AC-049 | FR-036 | A pages-per-day chart for 7 days renders correct values for seed data and shows an empty state with no data; a most-read chart renders | Manual + API test | Not tested |
-| AC-050 | FR-037 | After a server restart, users, books, library, progress, bookmarks and ratings are all still present | Manual | Not tested |
-| AC-051 | NFR-001, NFR-004 | The DB holds only password hashes; `.env` is not tracked by Git; a scan of the repo finds no secrets | DB check + `git ls-files` + grep | Not tested |
-| AC-052 | NFR-008 | Reading, library and dashboard are usable at 375 px and 1280 px wide without horizontal scroll | Manual | Not tested |
-| AC-053 | NFR-011 | From a fresh clone, the README commands install, start, test and build the app | Manual dry run | Not tested |
-| AC-054 | NFR-012 | No database file, Docker volume or log file is created by running the app; the source has no `localStorage`, `sessionStorage` or file-write calls for application data; data written before a restart is still in the cloud database afterwards | Repo grep + file listing before and after a run + restart check | Not tested |
-| AC-055 | FR-043 | A book with chapter titles shows a table of contents; choosing a chapter opens its first page and saves progress; a book without titles shows no table of contents | Playwright + API test | Not tested |
-| AC-056 | FR-041 | More than 10 login attempts per minute from one client return 429; a valid login works after the window | API test | Not tested |
-| AC-057 | NFR-003 | Responses carry Content-Security-Policy, nosniff, frame-deny and referrer-policy headers; an end-to-end run logs no CSP violation | API test + Playwright | Not tested |
-| AC-058 | FR-039 | Average rating and rating count equal hand-computed values; a book with no ratings shows "No ratings yet" | API test | Not tested |
-| AC-059 | NFR-008 | An automated axe scan of the main pages reports no serious or critical violations; reading, turning and bookmarking work with the keyboard only | Playwright + axe + manual | Not tested |
-| AC-060 | NFR-013 | CI runs lint, type-check and tests on every push and passes | GitHub Actions run (needs a push) | Not tested |
-| AC-061 | NFR-007, NFR-013 | The health endpoint returns 200 with the database up and 503 with it down; the UI shows a retry message when the API is unavailable | API test + Playwright | Not tested |
-| AC-062 | NFR-011 | The committed OpenAPI schema equals the generated one, and regenerating the frontend types produces no diff | CI check | Not tested |
-| AC-063 | FR-040 | Admin search and filter narrow the books and users lists; special characters are treated as literal text | API test | Not tested |
+| AC-009 | FR-006,007 | Admin creates a book with all fields and 3 or more pages; it appears in the admin list and the catalog and survives a restart | Manual + API test | Passed (API tests; live run: created book, restart, still present). UI form tested by hand only through the API |
+| AC-010 | FR-006 | Missing title/author/category, zero pages, over-limit text or a malformed cover URL is rejected | API test | Passed (automated API tests, throwaway DB) |
+| AC-011 | FR-008 | Admin edits fields and page text; a Reader sees the change on the next load | Manual | Passed (automated API tests, throwaway DB) |
+| AC-012 | FR-009, BR-12 | Admin deletes a book after confirmation; the book and its pages, entries, bookmarks, ratings and activity are gone; no orphan rows | Manual + DB check | Passed (automated API tests, throwaway DB) |
+| AC-013 | FR-006 to 009 | A Reader cannot create, update or delete a book | API test | Passed (automated API tests, throwaway DB) |
+| AC-014 | FR-010 | Admin creates a user with a chosen role; that user can log in | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-015 | FR-011 | User list, detail and API responses never contain a password or hash | API test + manual | Passed (automated API tests, throwaway DB) |
+| AC-016 | FR-012 | Admin updates name, email, role and password; a duplicate email is rejected; the new password works and the old one does not | API test | Passed (automated API tests, throwaway DB) |
+| AC-017 | FR-013, BR-12 | Admin deletes a Reader after confirmation; their data is gone, they cannot log in, and their open session no longer works | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-018 | BR-13 | Admin cannot delete themself or delete/demote the last Admin | API test | Passed (automated API tests, throwaway DB) |
+| AC-019 | FR-014, BR-02 | Adding a book creates an entry with status Pending and 0% progress; adding it again does not create a duplicate | API test | Passed (automated API tests, throwaway DB) |
+| AC-020 | FR-015, NFR-002 | The library lists only the caller's entries; another user's entry id returns 403 or 404 | API test | Passed (automated API tests, throwaway DB) |
+| AC-021 | FR-016 | Status can be changed to Pending, Reading or Completed and persists; any other value is rejected | API test | Passed (automated API tests, throwaway DB) |
+| AC-022 | FR-017, BR-12 | Removing a book deletes only that Reader's entry, progress, bookmarks and rating for it; other Readers are unaffected | Manual + DB check | Passed (automated API tests, throwaway DB) |
+| AC-023 | FR-024 | The catalog shows cover, title, author, category; it is paginated with a capped page size | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-024 | FR-025 | Search matches title or author case-insensitively; the category filter works alone and combined; no results shows an empty state | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-025 | NFR-003 | Search text such as `' OR 1=1 --`, `%` and `<script>` is treated as literal text with no error | API test | Passed (automated API tests, throwaway DB) |
+| AC-026 | FR-026 | A new Reader opening a book sees "Page 1 of N"; Next goes to 2; Previous returns to 1 | Manual + UI test | Passed (component tests: Page 1 of N, Next, Previous) and seen in the browser pane |
+| AC-027 | FR-026 | Previous is disabled on page 1 and Next on the last page; the API rejects out-of-range pages | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-028 | FR-027 | Each page change is stored on the server (visible through the API or DB) without relying on browser storage | API test + DB check | Passed (automated API tests, throwaway DB) |
+| AC-029 | FR-028 | After logout and login, and in a second browser profile with the same account, the book reopens on the last page | Manual (2 profiles) | Passed for the API (second session after logout and a Django restart resumed on the saved page). Not run with two real browser profiles |
+| AC-030 | FR-027 | After 10 rapid Next clicks, reloading shows the page that was displayed last | Manual / UI test | Passed (component test: after a burst of clicks the last save equals the displayed page) |
+| AC-031 | NFR-007 | If the save call fails (server stopped), the UI shows an error and does not claim the page was saved | Manual | Passed (component test: save failure shows an error and never says saved) |
+| AC-032 | BR-03, FR-029 | First open moves Pending to Reading; reaching the last page sets Completed and 100%; going back does not revert it | API test + manual | Passed (automated API tests, throwaway DB) |
+| AC-033 | BR-14 | Opening a book not in the library adds it with status Reading | API test | Passed (automated API tests, throwaway DB) |
+| AC-034 | BR-04 | After an Admin cuts a book below a Reader's saved page, the Reader resumes at the last available page with no error | API test | Passed (automated API tests, throwaway DB) |
+| AC-035 | NFR-003 | HTML typed into book text, title, author or note is displayed as text and never executed; an unknown book id shows a not-found page | Manual + API test | Passed (API tests store HTML unchanged; component test shows it as text). An unknown book id gives a clear message |
+| AC-036 | FR-030, BR-05 | Home lists only Reading books with "page X of Y", floor percent (45 of 200 shows 22%), and a Resume button that opens that page; there is an empty state | Manual + API test | Partly: percent and Continue Reading list tested (API 45/200 = 22; component); Resume seen in the browser pane |
+| AC-037 | FR-018,019 | A Reader bookmarks a page (with or without a note); it appears in the list and opens that page | Manual + API test | Passed (automated API tests, throwaway DB) |
+| AC-038 | BR-11 | A duplicate bookmark or an out-of-range page is rejected | API test | Passed (automated API tests, throwaway DB) |
+| AC-039 | FR-020,021 | A Reader can update a note and delete a bookmark; another user's bookmark id returns 403 or 404 | API test | Passed (automated API tests, throwaway DB) |
+| AC-040 | FR-022,023, BR-10 | A rating of 1 to 5 is saved; changing it replaces the old one; 0, 6, 3.5 and text are rejected | API test | Passed (automated API tests, throwaway DB) |
+| AC-041 | FR-022 | A rating persists after logout and login | Manual | Passed (API test: rating present after logout and login) |
+| AC-042 | FR-031 | Completed, In progress and Pending counts match the library statuses for known seed data and sum to the library size | API test | Passed (automated API tests, throwaway DB) |
+| AC-043 | FR-032, BR-06 | Total pages read matches a hand-computed value for known seed data; a new Reader shows 0 | API test | Passed (automated API tests, throwaway DB) |
+| AC-044 | FR-033, NFR-008 | Each library book has a progress bar whose value equals its percent and which also shows "page X of Y" as text | Manual | Partly: progress bar with 'Page X of Y' text renders (component tests, browser pane); not measured with assistive tech |
+| AC-045 | FR-034 | Total users and total books match direct DB counts; the dashboard is Admin-only | API test + DB check | Passed (API tests; live run: 4 users, 7 books) |
+| AC-046 | FR-034, BR-07 | Active users counts a user with a page turn 6 days ago but not one at 8 days ago (boundary test with seeded events) | API test | Passed (automated API tests, throwaway DB) |
+| AC-047 | FR-034, BR-09 | Books currently being read equals the number of distinct books with a Reading entry | API test | Passed (automated API tests, throwaway DB) |
+| AC-048 | FR-035, BR-08 | Most-read list is ordered per BR-08, has a fixed top N, and ties are deterministic | API test | Passed (automated API tests, throwaway DB) |
+| AC-049 | FR-036 | A pages-per-day chart for 7 days renders correct values for seed data and shows an empty state with no data; a most-read chart renders | Manual + API test | Partly: API values tested and live data returned; SVG charts built with a text value per bar; empty state in code; charts not visually checked at several sizes |
+| AC-050 | FR-037 | After a server restart, users, books, library, progress, bookmarks and ratings are all still present | Manual | Passed on a throwaway DB (live run: Django restarted, data intact). Not run against the cloud database |
+| AC-051 | NFR-001, NFR-004 | The DB holds only password hashes; `.env` is not tracked by Git; a scan of the repo finds no secrets | DB check + `git ls-files` + grep | Partly: Argon2id only, tests assert no hash in any API response; secrets scan clean; .env is git-ignored |
+| AC-052 | NFR-008 | Reading, library and dashboard are usable at 375 px and 1280 px wide without horizontal scroll | Manual | Partly: layout seen at about 600 px in the browser pane; 375 and 1280 px not checked |
+| AC-053 | NFR-011 | From a fresh clone, the README commands install, start, test and build the app | Manual dry run | Not run (needs a fresh clone) |
+| AC-054 | NFR-012 | No database file, Docker volume or log file is created by running the app; the source has no `localStorage`, `sessionStorage` or file-write calls for application data; data written before a restart is still in the cloud database afterwards | Repo grep + file listing before and after a run + restart check | Partly: repo grep found no localStorage, sessionStorage or file writes; the test database is RAM-only |
+| AC-055 | FR-043 | A book with chapter titles shows a table of contents; choosing a chapter opens its first page and saves progress; a book without titles shows no table of contents | Playwright + API test | Partly: chapter list and jump tested (API + component tests); no Playwright run |
+| AC-056 | FR-041 | More than 10 login attempts per minute from one client return 429; a valid login works after the window | API test | Passed (API test: 4th login in a minute gets 429, then works after the window) |
+| AC-057 | NFR-003 | Responses carry Content-Security-Policy, nosniff, frame-deny and referrer-policy headers; an end-to-end run logs no CSP violation | API test + Playwright | Partly: API test checks nosniff, frame-deny, referrer-policy and a CSP on API responses; the web page's own CSP is for the static host and was not set or tested |
+| AC-058 | FR-039 | Average rating and rating count equal hand-computed values; a book with no ratings shows "No ratings yet" | API test | Passed (automated API tests, throwaway DB) |
+| AC-059 | NFR-008 | An automated axe scan of the main pages reports no serious or critical violations; reading, turning and bookmarking work with the keyboard only | Playwright + axe + manual | Not tested (no axe scan; keyboard arrows tested in a component test) |
+| AC-060 | NFR-013 | CI runs lint, type-check and tests on every push and passes | GitHub Actions run (needs a push) | Not run (CI workflow exists; it has not been seen running) |
+| AC-061 | NFR-007, NFR-013 | The health endpoint returns 200 with the database up and 503 with it down; the UI shows a retry message when the API is unavailable | API test + Playwright | Passed for the API (503 with the database down, earlier run); UI shows a message (component test) |
+| AC-062 | NFR-011 | The committed OpenAPI schema equals the generated one, and regenerating the frontend types produces no diff | CI check | Partly: schema regenerated and validated with no warnings; no CI diff check run |
+| AC-063 | FR-040 | Admin search and filter narrow the books and users lists; special characters are treated as literal text | API test | Passed (automated API tests, throwaway DB) |
 
 ## Assumptions and open questions
 **Assumptions** (accepted by the user on 2026-12-19; changing one later needs a note in DECISION_LOG.md):
@@ -680,11 +680,9 @@ See DECISION_LOG.md for rationale and opportunity costs (DEC-023 to DEC-027, plu
 - Build and deploy checks: `npm --prefix frontend run build`; `manage.py check --deploy --settings=config.settings.prod` (two known warnings, see Known limitations)
 
 ## Current status
-- Completed: Phase 0 inspection. Git repo on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal` (nothing pushed). Phases 1 to 3 accepted (Django + DRF + React + cloud PostgreSQL, Revision R2). **M0 skeleton committed** (`e372ab7`). **Phase 5 / M1 (auth, sessions, roles) built and verified on a throwaway database** (2026-12-19).
-- In progress: Phase 6 (remaining Must-haves).
-- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` in a git-ignored `.env` (Q-08); every database result so far is from a disposable local PostgreSQL 17 container, nothing has run against the cloud database. Later: hosting and push permission (Q-13).
-- Milestone status: M0 and M1 built (M0 gate still lacks `migrate` on the cloud DB). M2 onward in progress.
-- Known bugs: none known. Known limitation: sign-up reveals whether an email is registered (it must report the duplicate); there is no throttling until M12.
+- Completed: Phases 0 to 9. All Must-have requirements (FR-001 to FR-037) and the Should items FR-038 to FR-042 are built; FR-043 (chapters and table of contents) is built too.
+- Blocked on the user: the cloud PostgreSQL database (`DATABASE_URL` in `.env` is empty). Nothing has run against it.
+- Known defects: see `docs/ASSESSMENT.md` (QA section).
 
 ## Verification evidence
 | Check | Command/method | Actual result | Date |
@@ -710,6 +708,10 @@ See DECISION_LOG.md for rationale and opportunity costs (DEC-023 to DEC-027, plu
 | M1 backend lint/types | `ruff check`, `ruff format --check`, `mypy .` | Clean; 43 source files | 2026-12-19 |
 | M1 frontend | `npm run lint`, `format:check`, `typecheck`, `test`, `build` | All exit 0; **25 tests passed** (3 files) | 2026-12-19 |
 | M1 live workflow | Script over HTTP through the Vite proxy (throwaway DB) | signup 201 (role forced to READER); duplicate email in other case 400; wrong password and unknown email identical 400; login 200 with HttpOnly session cookie; me 200; logout 204; me 401 afterwards; seeded Admin logs in; logout without the CSRF header 403 and the session survives | 2026-12-19 |
+| Full backend | `with-test-db.ps1 { pytest }` | **306 passed**; ruff, ruff format and mypy clean | 2026-12-19 |
+| Full frontend | lint, format, tsc, vitest, build | all exit 0; **36 tests passed**; `npm audit` 0 vulnerabilities | 2026-12-19 |
+| Live workflow (Phase 6) | script through the Vite proxy with a Django restart | **17 of 17 checks passed** | 2026-12-19 |
+| Browser pane | logged in as a demo Reader, listed, opened and turned pages | worked; seen on screen | 2026-12-19 |
 | **Cloud database** | `manage.py migrate` against `DATABASE_URL` | **NOT RUN**: `.env` does not exist | |
 | **CI workflow** | GitHub Actions | **NOT RUN**: nothing pushed | |
 | **Fresh clone** | README on another machine | **NOT RUN** | |

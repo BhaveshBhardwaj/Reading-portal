@@ -11,7 +11,7 @@ PostgreSQL in the cloud. Requirements, design and decisions are in
 
 ## Status
 
-Milestones **M0 (skeleton)** and **M1 (accounts)** are built. What works: sign-up (always a
+All Must-have features are built (accounts, books, catalog and search, reader with resume, library, bookmarks, ratings, dashboards, user management, demo data). See `docs/ASSESSMENT.md` for the summary, demo script and known limits. (Original note: M0 and M1 were built first.) What works: sign-up (always a
 Reader), login, logout, server-side sessions with CSRF protection, Admin and Reader roles checked
 on the server, the first Admin created from configuration, and a React app with login, sign-up
 and role-based pages. Books, reading and dashboards are the following milestones.
@@ -56,6 +56,7 @@ paste its values into chat, issues or logs.
 | Variable | Needed for | Notes |
 |---|---|---|
 | `DJANGO_SECRET_KEY` | run | Generate: `& "$HOME\.venvs\reading-portal\Scripts\python.exe" -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DEMO_PASSWORD` | `seed_demo` | Password for 3 demo Readers (`asha@`, `ben@`, `chloe@demo.example`); run on an empty database only |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | `seed_admin` | The first Admin. The command refuses weak passwords, never prints the password and never changes an existing account |
 | `DATABASE_URL` | run | `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require` from your cloud provider. Use the direct (non-pooled) string. A non-local host without `sslmode=require` is refused. |
 | `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | production only | Comma-separated |

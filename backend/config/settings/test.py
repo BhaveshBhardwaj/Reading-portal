@@ -14,7 +14,12 @@ from config.settings.base import *  # noqa: F403
 
 SECRET_KEY = secrets.token_urlsafe(50)  # Random per run; never a stored credential.
 DEBUG = False
-REST_FRAMEWORK = {**REST_FRAMEWORK, "TEST_REQUEST_DEFAULT_FORMAT": "json"}  # noqa: F405
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,  # noqa: F405
+    "TEST_REQUEST_DEFAULT_FORMAT": "json",
+    # High limits so ordinary tests never trip them; the throttle tests set their own.
+    "DEFAULT_THROTTLE_RATES": {"login": "100000/min", "signup": "100000/min"},
+}
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 
 _test_database_url = os.environ.get("TEST_DATABASE_URL", "").strip()
