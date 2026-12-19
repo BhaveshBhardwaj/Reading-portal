@@ -15,7 +15,20 @@ DEBUG = False
 require("DJANGO_ALLOWED_HOSTS")  # Fail fast with a clear message if it is missing or blank.
 ALLOWED_HOSTS = get_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = get_list("CSRF_TRUSTED_ORIGINS")
-DATABASES: dict[str, dict[str, Any]] = {"default": parse_database_url(require("DATABASE_URL"))}
+
+
+def _database_url() -> str:
+    """The cloud URL, with ``sslmode=require`` added when the host did not include it."""
+    url = require("DATABASE_URL")
+    if "sslmode=" not in url:
+        url += ("&" if "?" in url else "?") + "sslmode=require"
+    return url
+
+
+DATABASES: dict[str, dict[str, Any]] = {"default": parse_database_url(_database_url())}
+
+# The host terminates TLS and tells us so; this lets Django see the request as secure.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

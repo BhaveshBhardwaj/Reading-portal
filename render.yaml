@@ -1,0 +1,71 @@
+# Render Blueprint: the Django API, a PostgreSQL database and the React site, all in one place.
+# In Render choose New > Blueprint, pick this repository, and fill in the three secrets it asks for.
+databases:
+  - name: reading-portal-db
+    databaseName: reading_portal
+    user: portal
+    plan: free
+
+services:
+  - type: web
+    name: reading-portal-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      python manage.py seed_admin &&
+      (python manage.py seed_demo || true) &&
+      gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: reading-portal-db
+          property: connectionString
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false # the https address of the site below, for example https://reading-portal.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Portal Admin
+      - key: DEMO_PASSWORD
+        sync: false # optional: leave empty to skip the demo books and readers
+
+  - type: web
+    name: reading-portal
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://reading-portal-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: same-origin
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
