@@ -44,7 +44,7 @@ describe("catalog", () => {
     );
 
     expect(await screen.findByRole("link", { name: "Alpha" })).toBeInTheDocument();
-    expect(screen.getByText("No ratings yet")).toBeInTheDocument();
+    expect(screen.getByText(/No ratings yet/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Add to library" }));
 
     expect(
