@@ -63,7 +63,7 @@ truth. Explain assumptions; do not score trivial choices.
 - Validation: Must-have acceptance criteria tested.
 
 ### DEC-002 — Architecture
-- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19
+- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19 — SUPERSEDED by DEC-023 (2026-12-19)
 - Chosen: One Next.js application: React pages plus a JSON API in route handlers, a plain services layer (`src/server`), SQL migrations, one process. No microservices, no ORM, no separate API server, no repository or dependency-injection layers.
 - Best alternative: Express API plus a separate React (Vite) app, a second project behind a proxy. (My first proposal, a server-rendered Django monolith, was eliminated by the user.)
 - Reason: One project, one dev server and one origin (no CORS) fit the user's React plus JSON API requirement with the least moving parts; services keep rules out of handlers and testable.
@@ -72,7 +72,7 @@ truth. Explain assumptions; do not score trivial choices.
 - Revisit if: The user prefers Express (tasks and API stay the same), or a mobile client needs a separate API.
 
 ### DEC-003 — Technology stack
-- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19 (Neon is the proposed provider; the user still has to create the account)
+- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19 (Neon is the proposed provider; the user still has to create the account) — SUPERSEDED by DEC-023 (2026-12-19)
 - Chosen: TypeScript on Node 24; Next.js 16.x with React 19; PostgreSQL in the cloud (Neon proposed); `pg`, `zod`, `@node-rs/argon2`; dev tools ESLint, Prettier, Vitest, `tsc`; an ephemeral Docker PostgreSQL for automated tests only. Versions to be pinned in T02.
 - Best alternative: Express 5 plus React with Vite, same database. Rejected by the user: Django, SQLite, any local database file.
 - Reason: Follows the user's instructions (no Django; Express or Next.js with React and a JSON API; PostgreSQL; cloud database). Next.js over Express by a small margin: one project and one origin.
@@ -117,7 +117,7 @@ DEC-008 to DEC-013 stand as written. The open questions Q-01 to Q-06 were resolv
 with the stated defaults (see PROJECT_CONTEXT.md). Q-07 (stack) is still open for Phase 3.
 
 ### DEC-008 — Book content model: pages, not chapters
-- Date / SDLC phase: 2026-12-19, Requirements
+- Date / SDLC phase: 2026-12-19, Requirements — PARTLY REVISED by DEC-027 (chapters now in scope, 2026-12-19)
 - Requirement(s) affected: FR-006, FR-008, FR-026
 - Problem: The assignment says content is "in pages or chapters". The reader needs a fixed unit for Next/Previous, "page 45 of 200" and percent complete.
 - Constraints: 3 hours; the Admin must be able to enter content easily.
@@ -202,7 +202,7 @@ with the stated defaults (see PROJECT_CONTEXT.md). Q-07 (stack) is still open fo
 - Revisit if: The user says upload is expected; promote it to Should.
 
 ### DEC-013 — Delivery order and cut line for the 3-hour budget
-- Date / SDLC phase: 2026-12-19, Requirements
+- Date / SDLC phase: 2026-12-19, Requirements — SUPERSEDED by DEC-024 (2026-12-19)
 - Requirement(s) affected: all
 - Problem: The bottom-up estimate is about 195 minutes against a 180-minute budget (estimates, not measurements).
 - Constraints: All nine assignment areas are nominally required.
@@ -220,11 +220,11 @@ with the stated defaults (see PROJECT_CONTEXT.md). Q-07 (stack) is still open fo
 - Revisit if: Slices run faster or slower than the estimates; re-plan at Phase 2.
 
 ## Phase 2 entries (Feasibility and planning) — APPROVED by the user on 2026-12-19 ("Approve plan")
-DEC-014 to DEC-016 stand as written, except that DEC-014's minute figures (180 total, 133 build) were superseded by DEC-020, option A (229 total, 182 build). The user did not give elapsed time, so DEC-014's
+DEC-014 to DEC-016 stand as written, except that DEC-014's minute figures (180 total, 133 build) were superseded by DEC-020, option A (229 total, 182 build), and DEC-020 was in turn superseded by DEC-024 (no clock, milestone gates). The user did not give elapsed time, so DEC-014's
 reserves and checkpoints are sized against the full 180 minutes.
 
 ### DEC-014 — Schedule plan: single stream, explicit reserves, checkpoints
-- Date / SDLC phase: 2026-12-19, Planning
+- Date / SDLC phase: 2026-12-19, Planning — SUPERSEDED by DEC-024 (2026-12-19)
 - Requirement(s) affected: all; refines DEC-013
 - Problem: The Phase 1 estimate was 195 min against a 180-minute budget. The plan must reserve time for testing and the demo and still fit.
 - Constraints: 3 hours in total; one developer plus AI; slices share the schema and many files; elapsed time for Phases 0 to 2 is unknown.
@@ -242,7 +242,7 @@ reserves and checkpoints are sized against the full 180 minutes.
 - Revisit if: CP1 is later than minute 95, or the user reports that much of the 3 hours is already spent.
 
 ### DEC-015 — Testing depth under time pressure
-- Date / SDLC phase: 2026-12-19, Planning
+- Date / SDLC phase: 2026-12-19, Planning — SUPERSEDED by DEC-026 (2026-12-19)
 - Requirement(s) affected: all acceptance criteria; refines DEC-006
 - Problem: 53 acceptance criteria cannot all be automated in the available time.
 - Constraints: Rulebook: report only tests actually executed; a code review is not a test.
@@ -285,7 +285,7 @@ reserves and checkpoints are sized against the full 180 minutes.
 | Lean seed | T14 | Manual data entry | 6 min | Time for the Admin dashboard | Needed to verify metrics and demo |
 | Cut ladder first | C1 second chart | Cut ratings or bookmarks | 4 min saved | Weaker FR-036 | Keeps every CRUD area intact
 
-## Phase 3 entries (Design) — APPROVED by the user on 2026-12-19 ("Approve, option A")
+## Phase 3 entries (Design, Next.js revision) — approved on 2026-12-19 ("Approve, option A"), then superseded in part by revision 2 below
 DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architecture and stack decisions (revised). My first design (Django, SQLite) was rejected by the user on 2026-12-19; it is kept here only as an alternative that was considered.
 
 ### DEC-017 — Server-confirmed page turns (absolute, idempotent PUT)
@@ -325,7 +325,7 @@ DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architect
 - Revisit if: The assessor expects removal to erase all trace of the Reader's activity.
 
 ### DEC-019 — Dependencies and tooling
-- Date / SDLC phase: 2026-12-19, Design (revised)
+- Date / SDLC phase: 2026-12-19, Design (revised) — SUPERSEDED by DEC-025 (2026-12-19)
 - Requirement(s) affected: NFR-001, NFR-004, NFR-011; Rulebook sections 3, 5 and 14
 - Problem: Every dependency needs justification; the Rulebook asks for a linter, a formatter, type checks and `eqeqeq` for TypeScript.
 - Constraints: Tight schedule; Windows.
@@ -340,7 +340,7 @@ DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architect
 - Revisit if: SQL volume becomes the bottleneck; then adopt an ORM.
 
 ### DEC-020 — User-directed change of stack and storage; schedule impact
-- Date / SDLC phase: 2026-12-19, Design (change request after Phase 2 approval)
+- Date / SDLC phase: 2026-12-19, Design (change request after Phase 2 approval) — SUPERSEDED by DEC-024 (2026-12-19)
 - Requirement(s) affected: FR-037, NFR-009, NFR-012 (new), AC-054 (new); schedule T02 to T14; supersedes DEC-014's numbers
 - Problem: After the Phase 3 design, the user asked for PostgreSQL, the Docker engine running, no Django, Express or Next.js with React and a JSON API, and a cloud database with no local storage. Rulebook section 14: ask before major scope or architecture changes; the user directed this one.
 - Constraints: 3-hour budget; plan approved for the earlier stack.
@@ -376,7 +376,7 @@ DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architect
 - Revisit if: The user says no local database of any kind, or cloud latency makes tests too slow.
 
 ### DEC-022 — Opaque database sessions instead of JWT; CSRF through SameSite and Origin checks
-- Date / SDLC phase: 2026-12-19, Design
+- Date / SDLC phase: 2026-12-19, Design — PRINCIPLE KEPT; implemented by Django sessions and CSRF middleware (DEC-023, 2026-12-19)
 - Requirement(s) affected: FR-002 to FR-004, FR-013, NFR-002, NFR-005; AC-005, AC-006, AC-017
 - Problem: A JSON API with a browser client needs authentication that can be revoked at once (user deleted or role changed) and resists CSRF.
 - Constraints: No browser storage (NFR-012); few dependencies.
@@ -392,3 +392,92 @@ DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architect
 - Risks / downsides: Hand-written auth code is a risk; mitigated by the route-sweep test and review of every diff.
 - Validation / evidence: AC-004 to AC-007, AC-017; route-sweep test.
 - Revisit if: Latency from the per-request lookup is a problem; add a short in-memory cache.
+
+## Phase 3 entries, revision 2 (Django + DRF + React, no time limit) — APPROVED by the user on 2026-12-19 ("Approve Django stack")
+These supersede DEC-002, 003, 013, 014, 015, 019 and 020, revise DEC-008, and keep the principle of DEC-022. DEC-017, 018 and 021 stand.
+
+### DEC-023 — Stack: Django + DRF + React + cloud PostgreSQL
+- Date / SDLC phase: 2026-12-19, Design (reconsidered after the user asked for a plan with no time limit)
+- Requirement(s) affected: all; NFR-001, 002, 005, 011; FR-037
+- Problem: With the time limit removed, which stack is best? The user reopened Django and other options.
+- Constraints kept from earlier: React with a JSON API; PostgreSQL in the cloud; no persistent local storage; the Docker engine used for an ephemeral test database; the user must be able to explain the code.
+- Options considered (scores use re-weighted criteria, subjective; details in PROJECT_CONTEXT, Design section 1): Django + DRF + React 4.5; Spring Boot + React 4.25; NestJS + React 4.1; Django server-rendered only 4.1; Next.js full-stack 4.05; FastAPI + React 4.0; Express + React 3.7.
+- Chosen option: Django 5.2 LTS + Django REST Framework + React (Vite, TypeScript), served from one origin in production, with `drf-spectacular` for the OpenAPI contract.
+- Best alternative not chosen: Spring Boot + React by score (heavier, more verbose, no Maven or Gradle installed). In practice the runner-up for a TypeScript-strong developer is Next.js full-stack.
+- Reason for choice: Sessions, CSRF, Argon2 hashing, permissions, validation, migrations and a test framework are built in and widely reviewed, so less security code is hand-written; the OpenAPI schema gives a typed contract for the React client.
+- Opportunity cost: Two languages and two projects (Python, TypeScript); DRF's serializer and viewset verbosity; no end-to-end single-language type sharing; the Next.js design work is discarded (documents only, no code existed).
+- Expected benefit: A smaller hand-written security surface and a documented, typed API.
+- Risks / downsides: Several frontend majors are newer than I know (pinned and proven in M0); cookie sessions plus CSRF across a SPA can be misconfigured; your familiarity with Python and Django is unconfirmed (Q-15).
+- Validation / evidence: M0 gate (both apps start, tests run, cloud migrate works); M1 gate (AC-001 to 008, CSRF tests, route sweep).
+- Revisit if: M0 shows blocking problems, or you find you cannot explain the Django code.
+
+### DEC-024 — Quality-gated milestones instead of a clock
+- Date / SDLC phase: 2026-12-19, Planning
+- Requirement(s) affected: all; replaces the schedule in DEC-013, DEC-014 and DEC-020
+- Problem: The user asked to plan with no time limits, so minute budgets, reserves and the cut ladder lose their purpose.
+- Constraints: DEC-001 (MVP-first order) still applies; the Rulebook asks for small verified increments (DEC-004).
+- Options considered:
+  1. Milestones M0 to M15, each ending in a gate checklist (tests run and recorded, linters and type checks clean, diff reviewed, docs updated, committed).
+  2. Keep time estimates and simply raise the budget.
+  3. One long unstructured build.
+- Chosen option: 1, with relative sizes (S, M, L) instead of minutes.
+- Best alternative not chosen: 2 (keeps a target to measure against, but the numbers would be guesses).
+- Reason for choice: Quality is checked at every step, and a missed gate is visible immediately.
+- Opportunity cost: No schedule signal for a real deadline; scope can drift (limited by DEC-001 order and the out-of-scope list).
+- Expected benefit: Fewer late surprises; a clear record of evidence per milestone.
+- Risks / downsides: Open-ended work; if a deadline returns the plan must be re-made (A-14).
+- Validation / evidence: Each milestone's exit gate in PROJECT_CONTEXT, Revision R2.
+- Revisit if: A deadline is reintroduced.
+
+### DEC-025 — Dependencies and tooling (replaces DEC-019)
+- Date / SDLC phase: 2026-12-19, Design
+- Requirement(s) affected: NFR-001, 004, 011, 013; Rulebook sections 3, 5, 12 and 14
+- Problem: Every dependency needs a reason; with more time, stronger checking becomes affordable.
+- Options considered: See below; each is a keep-or-skip decision.
+- Chosen option:
+  - Backend runtime: `django`, `djangorestframework`, `drf-spectacular` (the OpenAPI contract), `psycopg` (PostgreSQL driver), `argon2-cffi` (Argon2id, NFR-001). Production later adds a WSGI server and static-file serving, chosen in M14.
+  - Backend dev: `pytest` and `pytest-django`, `ruff`, `mypy` with `django-stubs`, `pip-audit`, `bandit`.
+  - Frontend runtime: `react`, `react-dom`, `react-router`, `@tanstack/react-query`.
+  - Frontend dev: `typescript`, `vite`, `eslint` (with `eqeqeq`), `prettier`, `vitest`, Testing Library, `@playwright/test` with axe, `openapi-typescript`.
+  - Not used: a UI or chart library, a CSS framework, Redux, an ORM other than Django's, `python-dotenv` (a small env loader), `dj-database-url` (a few lines of parsing), the Django admin site.
+- Best alternative not chosen: A UI component library for faster, accessible widgets (more dependencies and styling to learn).
+- Reason for choice: Each package covers a stated requirement or a Rulebook check; the rest would add review burden.
+- Opportunity cost: Hand-built components and charts; a small hand-written env and database-URL parser that needs its own tests.
+- Expected benefit: A dependency list short enough to explain.
+- Risks / downsides: Version majors newer than my knowledge; `mypy` and stubs can need configuration time.
+- Validation / evidence: M0 gate: install, lint, type-check, test, build with real output.
+- Revisit if: A dependency turns out to be unmaintained or blocks M0.
+
+### DEC-026 — Testing depth with no time limit (replaces DEC-015)
+- Date / SDLC phase: 2026-12-19, Planning
+- Requirement(s) affected: all acceptance criteria AC-001 to AC-063; Rulebook section 8
+- Problem: DEC-015 automated only the critical criteria because of the clock.
+- Options considered:
+  1. Automate every criterion that can be automated: backend unit and API tests, an authorization matrix, frontend component tests, Playwright end-to-end tests including a second-browser resume, axe accessibility scans, security and dependency scans, a measured latency check, and a CI run.
+  2. Keep the critical set only.
+  3. Manual testing only.
+- Chosen option: 1. Manual steps remain only where automation does not fit (for example a visual check).
+- Best alternative not chosen: 2.
+- Reason for choice: Resume across devices, authorization and metrics are the core of the product and benefit from repeatable proof; CI keeps them proven.
+- Opportunity cost: More test code to write and maintain; Playwright needs browser downloads (asked before downloading).
+- Expected benefit: A traceability matrix (`docs/TEST_PLAN.md`) where each AC is Passed, Failed or Not tested with evidence.
+- Risks / downsides: Flaky end-to-end tests if poorly written; coverage numbers can mislead (reported as a signal only).
+- Validation / evidence: Gate checklist item 2 for every milestone; M13 full sweep.
+- Revisit if: Maintaining the end-to-end suite costs more than it protects.
+
+### DEC-027 — Scope: Should items and chapters come in; Could items stay your call (partly revises DEC-008)
+- Date / SDLC phase: 2026-12-19, Requirements revisit
+- Requirement(s) affected: FR-039 to FR-043, NFR-013, AC-055 to AC-063
+- Problem: With no time limit, the Phase 1 deferrals (Should items, chapters, CI, deployment) are no longer forced out.
+- Options considered:
+  1. Bring in all Should items and add chapters with a table of contents (FR-043) and an operations NFR (NFR-013); leave Could items for your choice.
+  2. Stay with the Phase 1 scope and only raise quality.
+  3. Add every Could item as well.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (smaller, easier to explain).
+- Reason for choice: The assignment says "pages or chapters"; chapters, search, ratings average, rate limiting and accessibility are real quality gains at manageable cost. Items that need a new service or account stay your call.
+- Opportunity cost: More models, UI and tests; a longer path to a demonstrable result; a larger surface to defend in a viva.
+- Expected benefit: A more complete product whose extras are tested and explainable.
+- Risks / downsides: Scope creep; the common-password check slightly tightens the accepted password rule.
+- Validation / evidence: AC-055 to AC-063 executed in their milestones.
+- Revisit if: Scope starts to threaten the gates; fall back to DEC-001 order and drop the lowest-value Should item.
