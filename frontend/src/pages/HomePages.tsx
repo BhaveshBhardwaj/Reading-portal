@@ -123,6 +123,14 @@ export function ReaderHomePage() {
           return (
             <>
               <div className="featured">
+                {first.cover_url !== "" ? (
+                  <img
+                    className="featured-backdrop"
+                    src={first.cover_url}
+                    alt=""
+                    aria-hidden="true"
+                  />
+                ) : null}
                 <Cover url={first.cover_url} title={first.title} author={first.author} large />
                 <div>
                   <p className="eyebrow">Continue reading</p>

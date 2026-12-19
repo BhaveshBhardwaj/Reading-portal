@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { MouseEvent } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -15,6 +16,25 @@ function coverColour(title: string): string {
   return `hsl(${hash} 38% 27%)`;
 }
 
+const tilt = {
+  onMouseMove(event: MouseEvent<HTMLElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    const style = event.currentTarget.style;
+    style.setProperty("--ry", `${(x * 18).toFixed(1)}deg`);
+    style.setProperty("--rx", `${(-y * 18).toFixed(1)}deg`);
+    style.setProperty("--gx", `${((x + 0.5) * 100).toFixed(0)}%`);
+    style.setProperty("--gy", `${((y + 0.5) * 100).toFixed(0)}%`);
+  },
+  onMouseLeave(event: MouseEvent<HTMLElement>) {
+    const style = event.currentTarget.style;
+    style.setProperty("--ry", "0deg");
+    style.setProperty("--rx", "0deg");
+  },
+};
+
+/** A book cover that tilts toward the pointer and catches a little light. */
 export function Cover({
   url,
   title,
@@ -35,6 +55,7 @@ export function Cover({
         role="img"
         aria-label={author === undefined ? `Cover of ${title}` : `Cover of ${title} by ${author}`}
         style={{ background: coverColour(title) }}
+        {...tilt}
       >
         <span>
           <span className="cover-rule" />
@@ -45,15 +66,16 @@ export function Cover({
     );
   }
   return (
-    <img
-      className={size}
-      src={url}
-      alt={`Cover of ${title}`}
-      loading="lazy"
-      onError={() => {
-        setBroken(true);
-      }}
-    />
+    <div className={`${size} cover-img`} {...tilt}>
+      <img
+        src={url}
+        alt={`Cover of ${title}`}
+        loading="lazy"
+        onError={() => {
+          setBroken(true);
+        }}
+      />
+    </div>
   );
 }
 
@@ -111,9 +133,16 @@ export function ProgressBar({
 }) {
   return (
     <div className="progress">
-      <progress max={100} value={percent} aria-label="Progress">
-        {percent}%
-      </progress>
+      <div
+        className="meter"
+        role="progressbar"
+        aria-label="Progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <div className="meter-fill" style={{ width: `${percent}%` }} />
+      </div>
       <span>
         Page {page} of {pages} · {percent}%
       </span>

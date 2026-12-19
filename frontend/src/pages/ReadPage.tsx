@@ -12,6 +12,7 @@ import {
 } from "../api/portal";
 import type { Bookmark, OpenBook, ReaderPage } from "../api/portal";
 import { ErrorNote, Loaded } from "../components/Common";
+import { Confetti } from "../components/Confetti";
 import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
 
@@ -44,6 +45,9 @@ function Reader({ book }: { book: OpenBook }) {
   const [sans, setSans] = useState(false);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const toast = useToast();
+  const [tone, setTone] = useState<"paper" | "sepia" | "dark">("paper");
+  const [celebrate, setCelebrate] = useState(false);
+  const celebrated = useRef(book.status === "COMPLETED");
   const [fontRem, setFontRem] = useState(1.15);
 
   // Page turns are saved one at a time and only the newest page is sent after a burst of
@@ -61,7 +65,15 @@ function Reader({ book }: { book: OpenBook }) {
         queued.current = null;
         setSave("saving");
         try {
-          await saveProgress(book.book_id, next);
+          const saved = await saveProgress(book.book_id, next);
+          if (saved.status === "COMPLETED" && !celebrated.current) {
+            celebrated.current = true;
+            setCelebrate(true);
+            toast.show(`You finished ${book.title}!`);
+            window.setTimeout(() => {
+              setCelebrate(false);
+            }, 3500);
+          }
           setSave(queued.current === null ? "saved" : "saving");
         } catch (caught) {
           queued.current = null;
@@ -74,7 +86,7 @@ function Reader({ book }: { book: OpenBook }) {
     } finally {
       running.current = false;
     }
-  }, [book.book_id]);
+  }, [book.book_id, book.title, toast]);
 
   const goTo = useCallback(
     (next: number) => {
@@ -190,6 +202,7 @@ function Reader({ book }: { book: OpenBook }) {
 
   return (
     <article aria-labelledby="read-heading" className="reader">
+      {celebrate ? <Confetti /> : null}
       <div className="reader-top">
         <div>
           <h1 id="read-heading">{book.title}</h1>
@@ -225,6 +238,14 @@ function Reader({ book }: { book: OpenBook }) {
             }}
           >
             A+
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTone(tone === "paper" ? "sepia" : tone === "sepia" ? "dark" : "paper");
+            }}
+          >
+            Page: {tone}
           </button>
           <button
             type="button"
@@ -267,7 +288,7 @@ function Reader({ book }: { book: OpenBook }) {
       ) : (
         <div
           key={pageNo}
-          className={`page-text turn-${direction}${sans ? " sans" : ""}`}
+          className={`page-text turn-${direction} tone-${tone}${sans ? " sans" : ""}`}
           lang="en"
           style={{ fontSize: `${fontRem}rem` }}
         >
