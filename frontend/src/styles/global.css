@@ -1432,3 +1432,16 @@ main > section {
 .detail-hero > .cover-lg {
   width: 10.5rem;
 }
+
+/* The sign-in page: a slim header, then the form near the top (not stretched to the screen). */
+.shell {
+  align-content: start;
+}
+
+.shell-public {
+  grid-template-rows: auto 1fr;
+}
+
+.shell-public .content {
+  align-self: start;
+}
