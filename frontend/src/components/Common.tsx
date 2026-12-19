@@ -90,7 +90,14 @@ export function Loaded<T>({
       </div>
     );
   }
-  return <p role="status">Loading…</p>;
+  return (
+    <div className="skeletons" role="status" aria-label="Loading">
+      <span className="visually-hidden">Loading…</span>
+      <div className="skeleton" />
+      <div className="skeleton" />
+      <div className="skeleton short" />
+    </div>
+  );
 }
 
 export function ProgressBar({

@@ -5,11 +5,18 @@ from rest_framework import serializers
 from reading.serializers import LibraryItemSerializer
 
 
+class DayPagesSerializer(serializers.Serializer[Any]):
+    date = serializers.DateField()
+    pages = serializers.IntegerField()
+
+
 class ReaderDashboardSerializer(serializers.Serializer[Any]):
     completed = serializers.IntegerField()
     in_progress = serializers.IntegerField()
     pending = serializers.IntegerField()
     total_pages_read = serializers.IntegerField()
+    streak_days = serializers.IntegerField()
+    pages_per_day = DayPagesSerializer(many=True)
     books = LibraryItemSerializer(many=True)
 
 
@@ -20,9 +27,9 @@ class MostReadSerializer(serializers.Serializer[Any]):
     page_turns = serializers.IntegerField()
 
 
-class DayPagesSerializer(serializers.Serializer[Any]):
-    date = serializers.DateField()
-    pages = serializers.IntegerField()
+class CategoryCountSerializer(serializers.Serializer[Any]):
+    category = serializers.CharField()
+    books = serializers.IntegerField()
 
 
 class AdminDashboardSerializer(serializers.Serializer[Any]):
@@ -32,3 +39,6 @@ class AdminDashboardSerializer(serializers.Serializer[Any]):
     books_being_read = serializers.IntegerField()
     most_read = MostReadSerializer(many=True)
     pages_per_day = DayPagesSerializer(many=True)
+    completed_books = serializers.IntegerField()
+    total_page_turns = serializers.IntegerField()
+    categories = CategoryCountSerializer(many=True)

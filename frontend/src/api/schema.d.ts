@@ -135,6 +135,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/session/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who is signed in, if anyone. Always 200, so the page load logs no error when signed out. */
+        get: operations["auth_session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/signup/": {
         parameters: {
             query?: never;
@@ -391,8 +408,8 @@ export interface components {
             readonly title: string;
             readonly author: string;
             readonly category: string;
-            /** Format: uri */
             readonly cover_url: string;
+            readonly description: string;
             readonly pages: components["schemas"]["Page"][];
             /** Format: date-time */
             readonly updated_at: string;
@@ -402,7 +419,6 @@ export interface components {
             readonly title: string;
             readonly author: string;
             readonly category: string;
-            /** Format: uri */
             readonly cover_url: string;
             readonly page_count: number;
             /** Format: date-time */
@@ -415,6 +431,9 @@ export interface components {
             books_being_read: number;
             most_read: components["schemas"]["MostRead"][];
             pages_per_day: components["schemas"]["DayPages"][];
+            completed_books: number;
+            total_page_turns: number;
+            categories: components["schemas"]["CategoryCount"][];
         };
         /** @description What an Admin sees of an account. There is no password or hash field at all (AC-015). */
         AdminUser: {
@@ -440,13 +459,13 @@ export interface components {
             readonly title: string;
             readonly author: string;
             readonly category: string;
-            /** Format: uri */
             readonly cover_url: string;
             readonly page_count: number;
             /** Format: double */
             readonly rating_avg: number | null;
             readonly rating_count: number;
             readonly in_library: boolean;
+            readonly description: string;
             chapters: components["schemas"]["Chapter"][];
             my_library: components["schemas"]["MyLibraryState"] | null;
             my_rating: number | null;
@@ -457,7 +476,6 @@ export interface components {
             readonly title: string;
             readonly author: string;
             readonly category: string;
-            /** Format: uri */
             readonly cover_url: string;
             readonly page_count: number;
             /** Format: double */
@@ -471,6 +489,7 @@ export interface components {
             author: string;
             category: string;
             cover_url?: string;
+            description?: string;
             pages: components["schemas"]["PageInput"][];
         };
         Bookmark: {
@@ -486,6 +505,10 @@ export interface components {
             book_id: number;
             page: number;
             note?: string;
+        };
+        CategoryCount: {
+            category: string;
+            books: number;
         };
         CategoryList: {
             categories: string[];
@@ -631,6 +654,8 @@ export interface components {
             in_progress: number;
             pending: number;
             total_pages_read: number;
+            streak_days: number;
+            pages_per_day: components["schemas"]["DayPages"][];
             books: components["schemas"]["LibraryItem"][];
         };
         ReaderPage: {
@@ -645,6 +670,9 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "ADMIN" | "READER";
+        Session: {
+            user: components["schemas"]["User"] | null;
+        };
         /** @description Public sign-up. It can only create Readers; any ``role`` in the request is ignored. */
         Signup: {
             name: string;
@@ -1364,6 +1392,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auth_session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
                 };
             };
         };

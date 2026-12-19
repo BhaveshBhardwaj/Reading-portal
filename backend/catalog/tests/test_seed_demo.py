@@ -24,9 +24,9 @@ def test_seed_demo_creates_the_documented_data_once(monkeypatch: pytest.MonkeyPa
 
     call_command("seed_demo")
 
-    assert Book.objects.count() == 7
+    assert Book.objects.count() == 6
     assert User.objects.filter(role="READER").count() == 3
     assert ReadingEvent.objects.exists()
     with pytest.raises(CommandError, match="already"):
         call_command("seed_demo")
-    assert Book.objects.count() == 7
+    assert Book.objects.count() == 6

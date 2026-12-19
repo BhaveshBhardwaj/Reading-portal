@@ -22,6 +22,7 @@ function BookForm({
     author: string;
     category: string;
     cover_url: string;
+    description: string;
     pages: PageDraft[];
   };
 }) {
@@ -30,6 +31,7 @@ function BookForm({
   const [author, setAuthor] = useState(initial.author);
   const [category, setCategory] = useState(initial.category);
   const [coverUrl, setCoverUrl] = useState(initial.cover_url);
+  const [description, setDescription] = useState(initial.description);
   const [pages, setPages] = useState(initial.pages);
   const [fields, setFields] = useState<Readonly<Record<string, readonly string[]>>>({});
   const [error, setError] = useState<ApiError | null>(null);
@@ -46,6 +48,7 @@ function BookForm({
         author,
         category,
         cover_url: coverUrl,
+        description,
         pages: pages.map((p) => ({ chapter_title: p.chapter_title, text: p.text })),
       });
       void navigate("/admin/books");
@@ -95,9 +98,22 @@ function BookForm({
           setCategory(e.target.value);
         }}
       />
+      <label>
+        Description (optional)
+        <textarea
+          rows={3}
+          maxLength={1000}
+          value={description}
+          onChange={(e) => {
+            setDescription(e.target.value);
+          }}
+        />
+      </label>
+      {fields.description !== undefined ? (
+        <p className="form-error">{fields.description.join(" ")}</p>
+      ) : null}
       <FormField
-        label="Cover image URL (optional)"
-        type="url"
+        label="Cover image URL or /covers/ path (optional)"
         maxLength={500}
         errors={fields.cover_url}
         value={coverUrl}
@@ -177,6 +193,7 @@ function EditBook({ id }: { id: number }) {
             author: b.author,
             category: b.category,
             cover_url: b.cover_url,
+            description: b.description,
             pages: b.pages.map((p) => ({
               key: nextKey++,
               chapter_title: p.chapter_title,
@@ -198,7 +215,14 @@ export function AdminBookFormPage() {
       {raw === undefined ? (
         <BookForm
           id={null}
-          initial={{ title: "", author: "", category: "", cover_url: "", pages: first }}
+          initial={{
+            title: "",
+            author: "",
+            category: "",
+            cover_url: "",
+            description: "",
+            pages: first,
+          }}
         />
       ) : (
         <EditBook id={Number(raw)} />

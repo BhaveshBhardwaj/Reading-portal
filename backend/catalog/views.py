@@ -107,6 +107,7 @@ class BookDetailSerializer(BookSummarySerializer):
             "rating_avg",
             "rating_count",
             "in_library",
+            "description",
             "chapters",
             "my_library",
             "my_rating",
@@ -129,6 +130,7 @@ class BookDetailView(APIView):
         entry = LibraryEntry.objects.filter(user=user, book=book).first()
         rating = Rating.objects.filter(user=user, book=book).first()
         data = BookSummarySerializer(book).data
+        data["description"] = book.description
         data["chapters"] = [
             {"title": p.chapter_title, "page": p.number}
             for p in Page.objects.filter(book=book).exclude(chapter_title="")

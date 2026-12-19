@@ -28,6 +28,10 @@ class UserSerializer(serializers.ModelSerializer[User]):
         read_only_fields = fields
 
 
+class SessionSerializer(serializers.Serializer[object]):
+    user = UserSerializer(allow_null=True)
+
+
 class SignupSerializer(serializers.Serializer[User]):
     """Public sign-up. It can only create Readers; any ``role`` in the request is ignored."""
 

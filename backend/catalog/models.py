@@ -5,13 +5,15 @@ from django.db import models
 MAX_PAGES_PER_BOOK = 500
 MAX_CHARS_PER_PAGE = 10_000
 MAX_CHARS_PER_BOOK = 1_000_000
+MAX_CHARS_DESCRIPTION = 1_000
 
 
 class Book(models.Model):
     title = models.CharField(max_length=200)
     author = models.CharField(max_length=120)
     category = models.CharField(max_length=60, db_index=True)
-    cover_url = models.URLField(max_length=500, blank=True)
+    cover_url = models.CharField(max_length=500, blank=True)
+    description = models.TextField(max_length=MAX_CHARS_DESCRIPTION, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

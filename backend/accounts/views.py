@@ -17,6 +17,7 @@ from accounts.models import User
 from accounts.serializers import (
     InvalidCredentials,
     LoginSerializer,
+    SessionSerializer,
     SignupSerializer,
     UserSerializer,
 )
@@ -118,3 +119,15 @@ class MeView(APIView):
         if not isinstance(user, User):
             raise NotAuthenticated
         return Response(UserSerializer(user).data)
+
+
+class SessionView(APIView):
+    """Who is signed in, if anyone. Always 200, so the page load logs no error when signed out."""
+
+    permission_classes = (AllowAny,)
+
+    @extend_schema(operation_id="auth_session", responses={200: SessionSerializer})
+    def get(self, request: Request) -> Response:
+        user = request.user
+        body = {"user": UserSerializer(user).data if isinstance(user, User) else None}
+        return Response(body)

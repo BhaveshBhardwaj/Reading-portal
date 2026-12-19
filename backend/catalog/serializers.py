@@ -5,6 +5,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from catalog.models import (
+    MAX_CHARS_DESCRIPTION,
     MAX_CHARS_PER_BOOK,
     MAX_CHARS_PER_PAGE,
     MAX_PAGES_PER_BOOK,
@@ -40,11 +41,14 @@ class BookWriteSerializer(serializers.Serializer[Any]):
     author = serializers.CharField(max_length=120)
     category = serializers.CharField(max_length=60)
     cover_url = serializers.CharField(max_length=500, allow_blank=True, required=False)
+    description = serializers.CharField(
+        max_length=MAX_CHARS_DESCRIPTION, allow_blank=True, required=False
+    )
     pages = PageInputSerializer(many=True, allow_empty=False)
 
     def validate_cover_url(self, value: str) -> str:
         value = value.strip()
-        if value:
+        if value and not value.startswith("/covers/"):
             try:
                 _web_url(value)
             except Exception as error:
@@ -73,6 +77,7 @@ class BookWriteSerializer(serializers.Serializer[Any]):
     def update(self, instance: Book, validated_data: dict[str, Any]) -> Book:
         pages = validated_data.pop("pages")
         validated_data.setdefault("cover_url", "")
+        validated_data.setdefault("description", "")
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.save()
@@ -109,7 +114,16 @@ class AdminBookDetailSerializer(serializers.ModelSerializer[Book]):
 
     class Meta:
         model = Book
-        fields = ("id", "title", "author", "category", "cover_url", "pages", "updated_at")
+        fields = (
+            "id",
+            "title",
+            "author",
+            "category",
+            "cover_url",
+            "description",
+            "pages",
+            "updated_at",
+        )
         read_only_fields = fields
 
 

@@ -9,6 +9,9 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "SIM", "PT", "RUF"]
 [tool.ruff.lint.per-file-ignores]
 # Tests may use assert, and fake credentials that never leave the test process.
 "**/tests/**" = ["S101", "S105", "S106"]
+# Demo book blurbs are prose, not code.
+"backend/catalog/management/commands/seed_demo.py" = ["E501"]
+"catalog/management/commands/seed_demo.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.13"

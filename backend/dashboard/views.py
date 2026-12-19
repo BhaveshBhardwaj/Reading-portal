@@ -29,6 +29,23 @@ MOST_READ_LIMIT = 5
 CHART_DAYS = 7
 
 
+def _streak(user: User, now_utc: datetime) -> int:
+    """Consecutive days with at least one page turn, counting back from today (or yesterday)."""
+    today = now_utc.astimezone(DAY_ZONE).date()
+    since = datetime.combine(today - timedelta(days=60), time.min, tzinfo=DAY_ZONE)
+    days = set(
+        ReadingEvent.objects.filter(user=user, occurred_at__gte=since)
+        .annotate(day=TruncDate("occurred_at", tzinfo=DAY_ZONE))
+        .values_list("day", flat=True)
+    )
+    cursor = today if today in days else today - timedelta(days=1)
+    streak = 0
+    while cursor in days:
+        streak += 1
+        cursor -= timedelta(days=1)
+    return streak
+
+
 class ReaderDashboardView(APIView):
     permission_classes = (IsReader,)
 
@@ -53,7 +70,11 @@ class ReaderDashboardView(APIView):
             # Furthest page reached per book, capped if the book later got shorter (BR-06).
             pages_read += min(entry.furthest_page, page_count)
             books.append(library_item(entry, page_count))
+        now = timezone.now()
+        days = _pages_per_day(now, user)
         body = {
+            "streak_days": _streak(user, now),
+            "pages_per_day": days,
             "completed": counts[LibraryEntry.Status.COMPLETED],
             "in_progress": counts[LibraryEntry.Status.READING],
             "pending": counts[LibraryEntry.Status.PENDING],
@@ -63,13 +84,15 @@ class ReaderDashboardView(APIView):
         return Response(ReaderDashboardSerializer(body).data)
 
 
-def _pages_per_day(now_utc: datetime) -> list[dict[str, object]]:
+def _pages_per_day(now_utc: datetime, user: User | None = None) -> list[dict[str, object]]:
     today = now_utc.astimezone(DAY_ZONE).date()
     first = today - timedelta(days=CHART_DAYS - 1)
     start = datetime.combine(first, time.min, tzinfo=DAY_ZONE)
+    events = ReadingEvent.objects.filter(occurred_at__gte=start)
+    if user is not None:
+        events = events.filter(user=user)
     rows = (
-        ReadingEvent.objects.filter(occurred_at__gte=start)
-        .annotate(day=TruncDate("occurred_at", tzinfo=DAY_ZONE))
+        events.annotate(day=TruncDate("occurred_at", tzinfo=DAY_ZONE))
         .values("day")
         .annotate(pages=Count("pk"))
     )
@@ -120,5 +143,15 @@ class AdminDashboardView(APIView):
                 for b in most_read
             ],
             "pages_per_day": _pages_per_day(now),
+            "completed_books": LibraryEntry.objects.filter(
+                status=LibraryEntry.Status.COMPLETED
+            ).count(),
+            "total_page_turns": ReadingEvent.objects.count(),
+            "categories": list(
+                Book.objects.values("category")
+                .annotate(books=Count("pk"))
+                .order_by("-books", "category")
+                .values("category", "books")
+            ),
         }
         return Response(AdminDashboardSerializer(body).data)

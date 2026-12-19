@@ -26,16 +26,13 @@ function asUser(body: unknown): User {
   return body;
 }
 
-/** The signed-in user, or null when there is no session. */
+/** The signed-in user, or null when there is no session (always a 200, so no console error). */
 export async function fetchCurrentUser(signal?: AbortSignal): Promise<User | null> {
-  try {
-    return asUser(await apiRequest("/api/auth/me/", { signal, expectUnauthorized: true }));
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      return null;
-    }
-    throw error;
+  const body = await apiRequest("/api/auth/session/", { signal });
+  if (typeof body === "object" && body !== null && "user" in body) {
+    return body.user === null ? null : asUser(body.user);
   }
+  throw new ApiError(0, "bad_response", "The server sent an unexpected answer.");
 }
 
 export async function login(email: string, password: string): Promise<User> {

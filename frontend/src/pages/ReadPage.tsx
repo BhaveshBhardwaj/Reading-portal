@@ -12,6 +12,7 @@ import {
 } from "../api/portal";
 import type { Bookmark, OpenBook, ReaderPage } from "../api/portal";
 import { ErrorNote, Loaded } from "../components/Common";
+import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
@@ -39,6 +40,10 @@ function Reader({ book }: { book: OpenBook }) {
   const [marks, setMarks] = useState<Bookmark[]>([]);
   const [markError, setMarkError] = useState<ApiError | null>(null);
   const [jump, setJump] = useState("");
+  const [focus, setFocus] = useState(false);
+  const [sans, setSans] = useState(false);
+  const [direction, setDirection] = useState<"next" | "prev">("next");
+  const toast = useToast();
   const [fontRem, setFontRem] = useState(1.15);
 
   // Page turns are saved one at a time and only the newest page is sent after a burst of
@@ -76,11 +81,12 @@ function Reader({ book }: { book: OpenBook }) {
       if (next < 1 || next > book.page_count) {
         return;
       }
+      setDirection(next >= pageNo ? "next" : "prev");
       setPageNo(next);
       queued.current = next;
       void flush();
     },
-    [book.page_count, flush],
+    [book.page_count, flush, pageNo],
   );
 
   // A chapter link opens the book on a specific page: save that as the new place once.
@@ -146,9 +152,11 @@ function Reader({ book }: { book: OpenBook }) {
       if (current !== undefined) {
         await deleteBookmark(current.id);
         setMarks(marks.filter((m) => m.id !== current.id));
+        toast.show("Bookmark removed.");
       } else {
         const created = await addBookmark(book.book_id, pageNo, "");
         setMarks([...marks, created]);
+        toast.show(`Bookmarked page ${pageNo}.`);
       }
     } catch (caught) {
       setMarkError(caught instanceof ApiError ? caught : null);
@@ -164,76 +172,125 @@ function Reader({ book }: { book: OpenBook }) {
     }
   }
 
+  useEffect(() => {
+    document.body.classList.toggle("focus-mode", focus);
+    return () => {
+      document.body.classList.remove("focus-mode");
+    };
+  }, [focus]);
+
   const saveText: Record<SaveState, string> = {
     idle: "",
     saving: "Saving your place…",
     saved: "Your place is saved.",
     error: "Could not save your place. Check your connection.",
   };
+  const percent = Math.floor((pageNo * 100) / book.page_count);
+  const minutesLeft = Math.max(0, Math.round(((book.page_count - pageNo) * 2300) / 1000));
 
   return (
     <article aria-labelledby="read-heading" className="reader">
-      <h1 id="read-heading">{book.title}</h1>
-      <p>{book.author}</p>
-      <progress
-        className="reading-bar"
-        max={book.page_count}
-        value={pageNo}
-        aria-label="Position in the book"
-      />
-      <div className="size-controls">
-        <span>Text size</span>
+      <div className="reader-top">
+        <div>
+          <h1 id="read-heading">{book.title}</h1>
+          <p>{book.author}</p>
+        </div>
         <button
           type="button"
-          aria-label="Smaller text"
+          aria-pressed={focus}
           onClick={() => {
-            setFontRem((s) => Math.max(0.9, s - 0.1));
+            setFocus(!focus);
           }}
         >
-          A−
-        </button>
-        <button
-          type="button"
-          aria-label="Larger text"
-          onClick={() => {
-            setFontRem((s) => Math.min(2, s + 0.1));
-          }}
-        >
-          A+
+          {focus ? "Exit focus mode" : "Focus mode"}
         </button>
       </div>
-      {book.chapters.length > 0 ? (
-        <label>
-          Chapter
-          <select
-            value=""
-            onChange={(event) => {
-              if (event.target.value !== "") {
-                goTo(Number(event.target.value));
-              }
+      <div className="reader-tools">
+        <div className="size-controls">
+          <span>Text</span>
+          <button
+            type="button"
+            aria-label="Smaller text"
+            onClick={() => {
+              setFontRem((s) => Math.max(0.9, s - 0.1));
             }}
           >
-            <option value="">Go to a chapter…</option>
-            {book.chapters.map((c) => (
-              <option key={c.page} value={c.page}>
-                {c.title} (page {c.page})
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+            A−
+          </button>
+          <button
+            type="button"
+            aria-label="Larger text"
+            onClick={() => {
+              setFontRem((s) => Math.min(2, s + 0.1));
+            }}
+          >
+            A+
+          </button>
+          <button
+            type="button"
+            aria-pressed={sans}
+            onClick={() => {
+              setSans(!sans);
+            }}
+          >
+            {sans ? "Serif" : "Sans"}
+          </button>
+        </div>
+        {book.chapters.length > 0 ? (
+          <label className="chapter-pick">
+            <span className="visually-hidden">Chapter</span>
+            <select
+              aria-label="Chapter"
+              value=""
+              onChange={(event) => {
+                if (event.target.value !== "") {
+                  goTo(Number(event.target.value));
+                }
+              }}
+            >
+              <option value="">Go to a chapter…</option>
+              {book.chapters.map((c) => (
+                <option key={c.page} value={c.page}>
+                  {c.title} (page {c.page})
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+      </div>
       {loadError !== null ? (
         <ErrorNote error={loadError} notFound="This book is no longer available." />
       ) : content === null ? (
-        <p role="status">Loading…</p>
+        <div className="skeletons" role="status" aria-label="Loading">
+          <div className="skeleton tall" />
+        </div>
       ) : (
-        <>
+        <div
+          key={pageNo}
+          className={`page-text turn-${direction}${sans ? " sans" : ""}`}
+          lang="en"
+          style={{ fontSize: `${fontRem}rem` }}
+        >
+          {current !== undefined ? <span className="ribbon" aria-label="Bookmarked" /> : null}
           {content.chapter_title !== "" ? <h2>{content.chapter_title}</h2> : null}
-          <div className="page-text" lang="en" style={{ fontSize: `${fontRem}rem` }}>
-            {content.text}
-          </div>
-        </>
+          {content.text}
+        </div>
       )}
+      <div className="scrub">
+        <input
+          type="range"
+          aria-label="Position in the book"
+          min={1}
+          max={book.page_count}
+          value={pageNo}
+          onChange={(event) => {
+            goTo(Number(event.target.value));
+          }}
+        />
+        <span>
+          {percent}% · about {minutesLeft} min left
+        </span>
+      </div>
       <nav className="reader-nav" aria-label="Page navigation">
         <button
           type="button"
@@ -279,6 +336,7 @@ function Reader({ book }: { book: OpenBook }) {
           {current !== undefined ? "Remove bookmark" : "Bookmark this page"}
         </button>
       </form>
+      <p className="hint">Tip: the left and right arrow keys turn the page.</p>
       {markError !== null ? <ErrorNote error={markError} /> : null}
       <p
         role={save === "error" ? "alert" : "status"}
