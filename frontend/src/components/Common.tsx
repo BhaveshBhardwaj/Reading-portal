@@ -40,14 +40,16 @@ export function Cover({
   title,
   author,
   large = false,
+  small = false,
 }: {
   url: string;
   title: string;
   author?: string;
   large?: boolean;
+  small?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
-  const size = large ? "cover cover-lg" : "cover";
+  const size = large ? "cover cover-lg" : small ? "cover cover-sm" : "cover";
   if (url === "" || broken) {
     return (
       <div

@@ -4,9 +4,18 @@ import { useNavigate, useParams } from "react-router";
 
 import { ApiError } from "../api/client";
 import { adminGetBook, adminSaveBook } from "../api/portal";
-import { ErrorNote, Loaded } from "../components/Common";
+import { Cover, ErrorNote, Loaded } from "../components/Common";
 import { FormField } from "../components/FormField";
 import { useResource } from "../hooks/useResource";
+
+const BUNDLED_COVERS = [
+  ["/covers/alice.svg", "Alice in Wonderland"],
+  ["/covers/sherlock.svg", "Sherlock Holmes"],
+  ["/covers/pride.svg", "Pride and Prejudice"],
+  ["/covers/frankenstein.svg", "Frankenstein"],
+  ["/covers/timemachine.svg", "The Time Machine"],
+  ["/covers/dracula.svg", "Dracula"],
+] as const;
 
 type PageDraft = { key: number; chapter_title: string; text: string };
 let nextKey = 1;
@@ -112,6 +121,37 @@ function BookForm({
       {fields.description !== undefined ? (
         <p className="form-error">{fields.description.join(" ")}</p>
       ) : null}
+      <div className="cover-picker">
+        <Cover
+          url={coverUrl.trim()}
+          title={title.trim() === "" ? "Untitled" : title}
+          author={author}
+          large
+        />
+        <div>
+          <label>
+            Use a bundled cover
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value !== "") {
+                  setCoverUrl(e.target.value);
+                }
+              }}
+            >
+              <option value="">Choose…</option>
+              {BUNDLED_COVERS.map(([path, name]) => (
+                <option key={path} value={path}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="hint">
+            Or paste an image address below. With no cover, a typeset one is made from the title.
+          </p>
+        </div>
+      </div>
       <FormField
         label="Cover image URL or /covers/ path (optional)"
         maxLength={500}

@@ -194,3 +194,19 @@ def test_admin_cannot_use_the_reader_catalog(client: APIClient, admin: User) -> 
     assert client.get("/api/books/").status_code == 403
     assert client.get(f"/api/books/{book.pk}/").status_code == 403
     assert client.get(f"/api/books/{book.pk}/pages/1/").status_code == 403
+
+
+def test_catalog_can_be_sorted(reader_client: APIClient, reader: User) -> None:
+    long_book = make_book(title="Bravo", pages=9)
+    short_book = make_book(title="Alpha", pages=2)
+    mid_book = make_book(title="Charlie", pages=5)
+    Rating.objects.create(user=reader, book=mid_book, value=5)
+    Rating.objects.create(user=reader, book=long_book, value=3)
+
+    assert _titles(reader_client, sort="title") == ["Alpha", "Bravo", "Charlie"]
+    assert _titles(reader_client, sort="rating") == ["Charlie", "Bravo", "Alpha"]
+    assert _titles(reader_client, sort="shortest") == ["Alpha", "Charlie", "Bravo"]
+    assert _titles(reader_client, sort="longest") == ["Bravo", "Charlie", "Alpha"]
+    assert _titles(reader_client, sort="newest") == ["Charlie", "Alpha", "Bravo"]
+    assert short_book.pk
+    assert reader_client.get("/api/books/", {"sort": "nonsense"}).status_code == 400

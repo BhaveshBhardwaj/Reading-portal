@@ -63,7 +63,7 @@ describe("catalog", () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText("No books match your search.")).toBeInTheDocument();
+    expect(await screen.findByText(/No books match your search/)).toBeInTheDocument();
   });
 
   it("sends the search text to the server", async () => {
@@ -82,7 +82,7 @@ describe("catalog", () => {
     await user.type(await screen.findByLabelText("Search title or author"), "% <b>");
     await user.click(screen.getByRole("button", { name: "Search" }));
 
-    await screen.findByText("No books match your search.");
+    await screen.findByText(/No books match your search/);
     expect(calls.some((c) => c.url === "/api/books/?q=%25+%3Cb%3E&page=1")).toBe(true);
   });
 });

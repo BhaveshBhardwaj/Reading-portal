@@ -36,7 +36,7 @@ function query(params: Record<string, string | number | undefined>): string {
 
 // Reader: catalog
 export const listBooks = (
-  p: { q?: string; category?: string; page?: number },
+  p: { q?: string; category?: string; sort?: string; page?: number },
   signal?: AbortSignal,
 ) => apiJson<Paged<BookSummary>>(`/api/books/${query(p)}`, { signal });
 export const listCategories = (signal?: AbortSignal) =>

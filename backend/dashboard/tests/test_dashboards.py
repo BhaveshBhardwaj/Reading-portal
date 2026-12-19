@@ -29,13 +29,21 @@ def test_a_new_reader_sees_zeros_and_no_books(client: APIClient, reader: User) -
 
     body = client.get("/api/dashboard/reader/").json()
 
-    assert body == {
-        "completed": 0,
-        "in_progress": 0,
-        "pending": 0,
-        "total_pages_read": 0,
-        "books": [],
-    }
+    assert (body["completed"], body["in_progress"], body["pending"]) == (0, 0, 0)
+    assert (body["total_pages_read"], body["streak_days"], body["books"]) == (0, 0, [])
+    assert len(body["pages_per_day"]) == 7
+
+
+def test_the_reading_streak_counts_consecutive_days(client: APIClient, reader: User) -> None:
+    book = make_book()
+    for days_ago in (0, 1, 2, 4):  # a gap at 3 days ago ends the streak
+        _event(reader, book, days_ago=days_ago + 0.01)
+    login(client, reader)
+
+    body = client.get("/api/dashboard/reader/").json()
+
+    assert body["streak_days"] == 3
+    assert sum(d["pages"] for d in body["pages_per_day"]) == 4
 
 
 def test_counts_pages_and_progress_match_known_data(client: APIClient, reader: User) -> None:
@@ -218,3 +226,17 @@ def test_the_admin_dashboard_is_closed_to_readers_and_visitors(
     assert client.get("/api/dashboard/admin/").status_code == 401
     login(client, reader)
     assert client.get("/api/dashboard/admin/").status_code == 403
+
+
+def test_admin_dashboard_has_category_counts(client: APIClient, admin: User) -> None:
+    make_book(title="A", category="Art")
+    make_book(title="B", category="Art")
+    make_book(title="C", category="Zoo")
+    login(client, admin)
+
+    body = client.get("/api/dashboard/admin/").json()
+
+    assert body["categories"] == [
+        {"category": "Art", "books": 2},
+        {"category": "Zoo", "books": 1},
+    ]

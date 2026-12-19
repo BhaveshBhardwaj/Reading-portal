@@ -706,6 +706,7 @@ export interface operations {
                 page_size?: number;
                 /** @description Title or author contains this text. */
                 q?: string;
+                sort?: "longest" | "newest" | "rating" | "shortest" | "title";
             };
             header?: never;
             path?: never;
@@ -1682,6 +1683,7 @@ export interface operations {
                 page_size?: number;
                 /** @description Title or author contains this text. */
                 q?: string;
+                sort?: "longest" | "newest" | "rating" | "shortest" | "title";
             };
             header?: never;
             path?: never;

@@ -172,3 +172,6 @@ class CatalogQuerySerializer(serializers.Serializer[Any]):
 
     q = serializers.CharField(max_length=100, required=False, allow_blank=True)
     category = serializers.CharField(max_length=60, required=False, allow_blank=True)
+    sort = serializers.ChoiceField(
+        choices=["title", "rating", "newest", "shortest", "longest"], required=False
+    )

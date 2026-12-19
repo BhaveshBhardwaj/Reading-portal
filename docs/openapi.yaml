@@ -28,6 +28,16 @@ paths:
         schema:
           type: string
         description: Title or author contains this text.
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - longest
+          - newest
+          - rating
+          - shortest
+          - title
       tags:
       - admin
       security:
@@ -826,6 +836,16 @@ paths:
         schema:
           type: string
         description: Title or author contains this text.
+      - in: query
+        name: sort
+        schema:
+          type: string
+          enum:
+          - longest
+          - newest
+          - rating
+          - shortest
+          - title
       tags:
       - books
       security:

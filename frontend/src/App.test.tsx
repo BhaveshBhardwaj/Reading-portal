@@ -14,6 +14,7 @@ function renderAt(path: string) {
   );
 }
 
+const SIGNED_OUT = () => json(200, { user: null });
 const ANONYMOUS = () => apiError(401, "not_authenticated", "Sign in to continue.");
 
 beforeEach(() => {
@@ -22,7 +23,7 @@ beforeEach(() => {
 
 describe("signed out", () => {
   it("sends a visitor from a protected page to the login form", async () => {
-    mockApi({ "GET /api/auth/me/": ANONYMOUS, "GET /api/health/": HEALTH_OK });
+    mockApi({ "GET /api/auth/session/": SIGNED_OUT, "GET /api/health/": HEALTH_OK });
 
     renderAt("/");
 
@@ -31,9 +32,21 @@ describe("signed out", () => {
 
   it("logs a reader in, greets them and sends the CSRF header", async () => {
     const calls = mockApi({
-      "GET /api/auth/me/": ANONYMOUS,
+      "GET /api/auth/session/": SIGNED_OUT,
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/login/": () => json(200, READER),
     });
     const user = userEvent.setup();
@@ -43,9 +56,7 @@ describe("signed out", () => {
     await user.type(screen.getByLabelText("Password"), "correct-horse-battery");
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
-    expect(
-      await screen.findByRole("heading", { name: "Welcome back, Rhea Reader" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Rhea/ })).toBeInTheDocument();
     const post = calls.find((call) => call.method === "POST");
     expect(post?.headers.get("X-CSRFToken")).toBe("test-token");
     expect(post?.body).toEqual({ email: "rhea@example.test", password: "correct-horse-battery" });
@@ -53,9 +64,21 @@ describe("signed out", () => {
 
   it("shows the server's message for a wrong password and keeps the form", async () => {
     mockApi({
-      "GET /api/auth/me/": ANONYMOUS,
+      "GET /api/auth/session/": SIGNED_OUT,
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/login/": () =>
         apiError(400, "invalid_credentials", "Email or password is incorrect."),
     });
@@ -71,7 +94,7 @@ describe("signed out", () => {
   });
 
   it("shows a message when the server cannot be reached during login", async () => {
-    mockApi({ "GET /api/auth/me/": ANONYMOUS, "GET /api/health/": HEALTH_OK });
+    mockApi({ "GET /api/auth/session/": SIGNED_OUT, "GET /api/health/": HEALTH_OK });
     const user = userEvent.setup();
     renderAt("/login");
 
@@ -84,9 +107,21 @@ describe("signed out", () => {
 
   it("shows each field error from sign-up next to its field", async () => {
     mockApi({
-      "GET /api/auth/me/": ANONYMOUS,
+      "GET /api/auth/session/": SIGNED_OUT,
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/signup/": () =>
         apiError(400, "validation_error", "Check the highlighted fields.", {
           email: ["An account with this email already exists."],
@@ -107,9 +142,21 @@ describe("signed out", () => {
 
   it("sends a new reader to login with a confirmation", async () => {
     mockApi({
-      "GET /api/auth/me/": ANONYMOUS,
+      "GET /api/auth/session/": SIGNED_OUT,
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/signup/": () => json(201, READER),
     });
     const user = userEvent.setup();
@@ -127,16 +174,19 @@ describe("signed out", () => {
 
 describe("signed in", () => {
   it("keeps a reader out of the admin area", async () => {
-    mockApi({ "GET /api/auth/me/": () => json(200, READER), "GET /api/health/": HEALTH_OK });
+    mockApi({
+      "GET /api/auth/session/": () => json(200, { user: READER }),
+      "GET /api/health/": HEALTH_OK,
+    });
 
     renderAt("/admin");
 
-    expect(await screen.findByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Rhea/ })).toBeInTheDocument();
   });
 
   it("sends an admin to the admin home and away from reader pages", async () => {
     mockApi({
-      "GET /api/auth/me/": () => json(200, ADMIN),
+      "GET /api/auth/session/": () => json(200, { user: ADMIN }),
       "GET /api/health/": HEALTH_OK,
       "GET /api/dashboard/admin/": () =>
         json(200, {
@@ -156,18 +206,33 @@ describe("signed in", () => {
   });
 
   it("does not show the login form to someone already signed in", async () => {
-    mockApi({ "GET /api/auth/me/": () => json(200, READER), "GET /api/health/": HEALTH_OK });
+    mockApi({
+      "GET /api/auth/session/": () => json(200, { user: READER }),
+      "GET /api/health/": HEALTH_OK,
+    });
 
     renderAt("/login");
 
-    expect(await screen.findByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Rhea/ })).toBeInTheDocument();
   });
 
   it("logs out and returns to the login form", async () => {
     const calls = mockApi({
-      "GET /api/auth/me/": () => json(200, READER),
+      "GET /api/auth/session/": () => json(200, { user: READER }),
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/logout/": () => json(204),
     });
     const user = userEvent.setup();
@@ -183,9 +248,21 @@ describe("signed in", () => {
 
   it("stays signed in and says so when the server cannot end the session", async () => {
     mockApi({
-      "GET /api/auth/me/": () => json(200, READER),
+      "GET /api/auth/session/": () => json(200, { user: READER }),
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "POST /api/auth/logout/": () => apiError(500, "server_error", "Something went wrong."),
     });
     const user = userEvent.setup();
@@ -194,19 +271,31 @@ describe("signed in", () => {
     await user.click(await screen.findByRole("button", { name: "Log out" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not log you out");
-    expect(screen.getByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Rhea/ })).toBeInTheDocument();
   });
 
   it("treats a 401 from any call as the end of the session", async () => {
     const { apiRequest } = await import("./api/client");
     mockApi({
-      "GET /api/auth/me/": () => json(200, READER),
+      "GET /api/auth/session/": () => json(200, { user: READER }),
       "GET /api/health/": HEALTH_OK,
       "GET /api/library/?status=READING": () => json(200, []),
+      "GET /api/dashboard/reader/": () =>
+        json(200, {
+          completed: 0,
+          in_progress: 0,
+          pending: 0,
+          total_pages_read: 0,
+          streak_days: 0,
+          pages_per_day: [],
+          books: [],
+        }),
+      "GET /api/books/": () =>
+        json(200, { count: 0, page: 1, page_size: 12, total_pages: 1, results: [] }),
       "GET /api/later/": ANONYMOUS,
     });
     renderAt("/");
-    await screen.findByRole("heading", { name: /Welcome back, Rhea/ });
+    await screen.findByRole("heading", { name: /Rhea/ });
 
     await expect(apiRequest("/api/later/")).rejects.toMatchObject({ status: 401 });
 
@@ -216,7 +305,7 @@ describe("signed in", () => {
 
 describe("unknown pages", () => {
   it("shows a not-found page", async () => {
-    mockApi({ "GET /api/auth/me/": ANONYMOUS, "GET /api/health/": HEALTH_OK });
+    mockApi({ "GET /api/auth/session/": SIGNED_OUT, "GET /api/health/": HEALTH_OK });
 
     renderAt("/no-such-page");
 

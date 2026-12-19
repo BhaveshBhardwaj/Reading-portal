@@ -2010,3 +2010,50 @@ textarea:focus {
     display: none;
   }
 }
+
+.cover-sm {
+  width: 3.2rem;
+  padding: 0.35rem 0.3rem 0.3rem 0.45rem;
+}
+
+.cover-sm .cover-title {
+  font-size: 0.42rem;
+}
+
+.cover-sm .cover-author,
+.cover-sm .cover-rule {
+  display: none;
+}
+
+td .cover {
+  margin: 0.15rem 0;
+}
+
+.cover-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.cover-picker > div {
+  min-width: 14rem;
+  flex: 1;
+}
+
+.cover-picker > .cover {
+  flex: none;
+}
+
+.sort-pick {
+  flex: 0 1 12rem;
+}
+
+td:nth-child(n + 4) {
+  white-space: nowrap;
+}
+
+td button {
+  white-space: nowrap;
+}

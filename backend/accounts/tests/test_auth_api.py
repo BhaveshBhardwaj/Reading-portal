@@ -253,3 +253,16 @@ def test_the_log_never_contains_the_email_or_password(
     assert "reader@example.test" not in text
     assert "wrong-password" not in text
     assert PASSWORD not in text
+
+
+def test_session_endpoint_never_errors_when_signed_out_and_shows_the_user_when_signed_in(
+    client: APIClient, reader: User
+) -> None:
+    anonymous = client.get("/api/auth/session/")
+    assert (anonymous.status_code, anonymous.json()) == (200, {"user": None})
+
+    sign_in(client, reader.email)
+    body = client.get("/api/auth/session/").json()
+
+    assert body["user"]["email"] == reader.email
+    assert "password" not in str(body)

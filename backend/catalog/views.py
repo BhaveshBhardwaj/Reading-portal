@@ -1,4 +1,4 @@
-from django.db.models import Q, QuerySet
+from django.db.models import F, Q, QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import serializers, status
 from rest_framework.generics import get_object_or_404
@@ -36,9 +36,24 @@ ERRORS = {
 SEARCH_PARAMS = [
     OpenApiParameter("q", str, description="Title or author contains this text."),
     OpenApiParameter("category", str, description="Exact category."),
+    OpenApiParameter("sort", str, enum=["title", "rating", "newest", "shortest", "longest"]),
     OpenApiParameter("page", int),
     OpenApiParameter("page_size", int, description="At most 50."),
 ]
+
+
+SORTS = {
+    "title": ("title", "id"),
+    "rating": (F("rating_avg").desc(nulls_last=True), "-rating_count", "title"),
+    "newest": ("-created_at", "-id"),
+    "shortest": ("page_count", "title"),
+    "longest": ("-page_count", "title"),
+}
+
+
+def _sorted(request: Request, queryset: QuerySet[Book]) -> QuerySet[Book]:
+    key = request.query_params.get("sort", "title")
+    return queryset.order_by(*SORTS.get(key, SORTS["title"]))
 
 
 def _filtered(request: Request, queryset: QuerySet[Book]) -> QuerySet[Book]:
@@ -66,7 +81,9 @@ class BookListView(APIView):
     )
     def get(self, request: Request) -> Response:
         user = signed_in_user(request)
-        books = with_library_flag(with_stats(_filtered(request, Book.objects.all())), user)
+        books = _sorted(
+            request, with_library_flag(with_stats(_filtered(request, Book.objects.all())), user)
+        )
         paginator = PortalPagination()
         page = paginator.paginate_queryset(books, request, view=self)
         return paginator.get_paginated_response(BookSummarySerializer(page, many=True).data)

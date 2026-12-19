@@ -11,13 +11,17 @@ export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const category = params.get("category") ?? "";
+  const sort = params.get("sort") ?? "";
   const page = Number(params.get("page") ?? "1") || 1;
   const [text, setText] = useState(q);
   const [actionError, setActionError] = useState<ApiError | null>(null);
   const toast = useToast();
 
   const books = useResource(
-    useCallback((signal) => listBooks({ q, category, page }, signal), [q, category, page]),
+    useCallback(
+      (signal) => listBooks({ q, category, sort, page }, signal),
+      [q, category, sort, page],
+    ),
   );
   const categories = useResource(listCategories);
 
@@ -90,6 +94,21 @@ export function CatalogPage() {
               setText(event.target.value);
             }}
           />
+        </label>
+        <label className="sort-pick">
+          Sort by
+          <select
+            value={sort}
+            onChange={(event) => {
+              update({ sort: event.target.value, page: "" });
+            }}
+          >
+            <option value="">Title</option>
+            <option value="rating">Highest rated</option>
+            <option value="newest">Newest</option>
+            <option value="shortest">Shortest</option>
+            <option value="longest">Longest</option>
+          </select>
         </label>
         <button type="submit">Search</button>
       </form>

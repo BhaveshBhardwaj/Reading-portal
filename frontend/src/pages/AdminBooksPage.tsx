@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router";
 
 import { ApiError } from "../api/client";
 import { adminDeleteBook, adminListBooks } from "../api/portal";
-import { ErrorNote, Loaded, Pager } from "../components/Common";
+import { Cover, ErrorNote, Loaded, Pager } from "../components/Common";
 import { useResource } from "../hooks/useResource";
 
 export function AdminBooksPage() {
@@ -69,6 +69,7 @@ export function AdminBooksPage() {
               <table>
                 <thead>
                   <tr>
+                    <th scope="col">Cover</th>
                     <th scope="col">Title</th>
                     <th scope="col">Author</th>
                     <th scope="col">Category</th>
@@ -79,6 +80,9 @@ export function AdminBooksPage() {
                 <tbody>
                   {result.results.map((b) => (
                     <tr key={b.id}>
+                      <td>
+                        <Cover url={b.cover_url} title={b.title} author={b.author} small />
+                      </td>
                       <td>{b.title}</td>
                       <td>{b.author}</td>
                       <td>{b.category}</td>
