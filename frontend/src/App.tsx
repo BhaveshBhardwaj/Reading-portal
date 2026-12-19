@@ -1,39 +1,30 @@
-import { useEffect, useState } from "react";
+import { Route, Routes } from "react-router";
 
-import { fetchHealth, type HealthStatus } from "./api/health";
-
-type ConnectionState = HealthStatus | "checking" | "error";
-
-const MESSAGES: Record<ConnectionState, string> = {
-  checking: "Checking the connection…",
-  ok: "The server and database are reachable.",
-  unavailable: "The server is up, but it cannot reach the database. Try again shortly.",
-  error: "Cannot reach the server. Check that the backend is running.",
-};
+import { AuthProvider } from "./auth/AuthContext";
+import { RedirectIfSignedIn, RequireRole } from "./auth/guards";
+import { Layout } from "./components/Layout";
+import { AdminHomePage, NotFoundPage, ReaderHomePage } from "./pages/HomePages";
+import { LoginPage } from "./pages/LoginPage";
+import { SignupPage } from "./pages/SignupPage";
 
 export function App() {
-  const [state, setState] = useState<ConnectionState>("checking");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchHealth(controller.signal)
-      .then(setState)
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setState("error");
-        }
-      });
-    return () => {
-      controller.abort();
-    };
-  }, []);
-
   return (
-    <main>
-      <h1>Online Reading Portal</h1>
-      <p role="status" className={`status status-${state}`}>
-        {MESSAGES[state]}
-      </p>
-    </main>
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route element={<RedirectIfSignedIn />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+          </Route>
+          <Route element={<RequireRole role="READER" />}>
+            <Route path="/" element={<ReaderHomePage />} />
+          </Route>
+          <Route element={<RequireRole role="ADMIN" />}>
+            <Route path="/admin" element={<AdminHomePage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }

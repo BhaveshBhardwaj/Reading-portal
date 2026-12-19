@@ -505,3 +505,25 @@ These supersede DEC-002, 003, 013, 014, 015, 019 and 020, revise DEC-008, and ke
 - Risks / downsides: A pinned older toolchain drifts; OneDrive may still touch `node_modules` during an install; the cloud database step is untested.
 - Validation / evidence: PROJECT_CONTEXT "Verification evidence" (42 backend tests, 5 frontend tests, ruff, mypy, ESLint, tsc, build, live health checks incl. a real 503).
 - Revisit if: `openapi-typescript` or typescript-eslint release support for a newer TypeScript; Node is upgraded to 24.15 or later; OneDrive causes sync problems with `node_modules`.
+
+
+## Phase 5 entries (First core workflow: auth, sessions, roles = M1) — built 2026-12-19
+
+### DEC-029 — Authentication design details (M1)
+- Date / SDLC phase: 2026-12-19, Implementation (M1)
+- Requirement(s) affected: FR-001 to FR-005; NFR-001, 002, 003, 005; AC-001 to AC-008
+- Problem: DRF's defaults would answer 403 (not 401) to a signed-out caller, would not apply CSRF to sign-in, and would hide the choices that decide whether auth is safe.
+- Options and choices:
+  1. **401 for signed-out callers** through a small `SessionAuthentication` subclass that advertises a challenge header (AC-006 says 401). CSRF failures for signed-in users stay 403.
+  2. **CSRF on the anonymous sign-up and login endpoints** with `csrf_protect` (DRF views are CSRF-exempt by default, and DRF only checks the token for authenticated users). The web app fetches the token from `/api/auth/csrf/` and sends it in `X-CSRFToken`.
+  3. **Roles checked on every request from the database** (`IsReader`, `IsAdminRole`), so a role change or deletion takes effect on the existing session at once. Admins are refused on Reader endpoints (A-04).
+  4. **Every route must declare its permissions**; a route-sweep test fails if a view silently inherits the default.
+  5. **One error shape** for the whole API through one exception handler; a database failure becomes 503 with no internal detail; unexpected errors get a generic JSON 500.
+  6. **Logout only claims success when the server ended the session** (401 counts as already ended); on any other failure the UI stays signed in and says so. Reason: on a shared computer a falsely "logged out" screen with a live session is worse than an error message.
+  7. **Sign-up ignores any `role` and `is_active` in the body** and always creates a Reader (AC-003). The first Admin comes only from `seed_admin` (environment variables, idempotent, never changes an existing account, never prints the password).
+  8. **Login answers 400 `invalid_credentials` for a wrong password, an unknown email and a deactivated account alike**; Django hashes a dummy password for unknown emails so timing differs little.
+  9. **Playwright end-to-end tests deferred again** (still planned): the auth flow is covered by API tests, component tests and a scripted live run through the proxy; a real-browser run is added when the reader exists, so the two-context resume test (AC-029) can share the setup.
+- Opportunity cost: Hand-written auth views instead of a package such as dj-rest-auth (more code to review, but fewer moving parts and no extra dependency); no throttling yet (M12).
+- Risks / downsides: Sign-up reveals whether an email is registered (unavoidable when it must report duplicates); no email verification or password reset (not requested); the 14-day session age is a proposal.
+- Validation / evidence: PROJECT_CONTEXT "Verification evidence" (98 backend tests, 25 frontend tests, live run).
+- Revisit if: A mobile or third-party client needs token auth; account takeover protection (lockout, email verification) becomes a requirement.

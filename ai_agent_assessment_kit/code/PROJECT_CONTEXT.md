@@ -42,11 +42,11 @@ Distinguish verified facts from assumptions.
 
 ### Must (every numbered item in the assignment is nominally Must; see slice order in "MVP")
 **Auth and roles**
-- [ ] FR-001: Public sign-up (name, email, password) creates a **Reader**. [A-01]
-- [ ] FR-002: Login with email + password; failure message does not reveal whether the email exists.
-- [ ] FR-003: Logout ends the session.
-- [ ] FR-004: Two roles, Admin and Reader. Every protected action is authorized on the server. Admins cannot use reader features and Readers cannot use admin features. [A-04]
-- [ ] FR-005: The first Admin is created by seed/config, never by public sign-up. [A-01]
+- [x] FR-001: Public sign-up (name, email, password) creates a **Reader**. [A-01]
+- [x] FR-002: Login with email + password; failure message does not reveal whether the email exists.
+- [x] FR-003: Logout ends the session.
+- [x] FR-004: Two roles, Admin and Reader. Every protected action is authorized on the server. Admins cannot use reader features and Readers cannot use admin features. [A-04]
+- [x] FR-005: The first Admin is created by seed/config, never by public sign-up. [A-01]
 
 **Books (Admin)**
 - [ ] FR-006: Create a book: title, author, category, cover image, content as ordered pages (at least 1). [A-02, A-03]
@@ -205,14 +205,14 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 
 | ID | Req | Criterion | Verification method | Status |
 |---|---|---|---|---|
-| AC-001 | FR-001 | Valid sign-up creates a Reader who can then log in | API test + manual | Not tested |
-| AC-002 | FR-001 | Duplicate email (any case), bad email format or password under 8 characters is rejected with a field message and creates nothing | API test | Not tested |
-| AC-003 | BR-01 | Sign-up cannot create an Admin (role in the request is ignored or rejected) | API test | Not tested |
-| AC-004 | FR-002 | Valid login starts a session; wrong password and unknown email return the same error | API test | Not tested |
-| AC-005 | FR-003 | After logout, protected pages and API calls return 401 or redirect to login, including via browser Back | API test + manual | Not tested |
-| AC-006 | FR-004 | Every protected endpoint returns 401 without a session; every admin endpoint returns 403 to a Reader | API test (route-by-route) | Not tested |
-| AC-007 | FR-004 | Reader-only endpoints (library, bookmarks, ratings, progress) return 403 to an Admin | API test | Not tested |
-| AC-008 | FR-005 | On a fresh database, the seed produces one Admin who can log in; credentials come from configuration documented in the README | Manual + DB check | Not tested |
+| AC-001 | FR-001 | Valid sign-up creates a Reader who can then log in | API test + manual | Passed (API tests + live run through the Vite proxy; UI component tests) |
+| AC-002 | FR-001 | Duplicate email (any case), bad email format or password under 8 characters is rejected with a field message and creates nothing | API test | Passed (API tests; field messages shown in the UI tests) |
+| AC-003 | BR-01 | Sign-up cannot create an Admin (role in the request is ignored or rejected) | API test | Passed (API test + live run: `role=ADMIN` in the body was ignored) |
+| AC-004 | FR-002 | Valid login starts a session; wrong password and unknown email return the same error | API test | Passed (API tests + live run; identical answer for wrong password and unknown email) |
+| AC-005 | FR-003 | After logout, protected pages and API calls return 401 or redirect to login, including via browser Back | API test + manual | Passed for the API (session deleted on the server; a copied cookie stops working); browser Back not tried in a real browser |
+| AC-006 | FR-004 | Every protected endpoint returns 401 without a session; every admin endpoint returns 403 to a Reader | API test (route-by-route) | Partly: the guards, the 401 behaviour and a route sweep that fails if any route omits permissions are tested on the auth routes and on test-only role endpoints; re-checked as each real endpoint is added |
+| AC-007 | FR-004 | Reader-only endpoints (library, bookmarks, ratings, progress) return 403 to an Admin | API test | Partly: Admin refused on a Reader-only guard (tested on a probe endpoint); re-checked on the real Reader endpoints |
+| AC-008 | FR-005 | On a fresh database, the seed produces one Admin who can log in; credentials come from configuration documented in the README | Manual + DB check | Passed on a throwaway database (`seed_admin` creates one Admin who logs in; re-running changes nothing). Not run against the cloud database |
 | AC-009 | FR-006,007 | Admin creates a book with all fields and 3 or more pages; it appears in the admin list and the catalog and survives a restart | Manual + API test | Not tested |
 | AC-010 | FR-006 | Missing title/author/category, zero pages, over-limit text or a malformed cover URL is rejected | API test | Not tested |
 | AC-011 | FR-008 | Admin edits fields and page text; a Reader sees the change on the next load | Manual | Not tested |
@@ -680,12 +680,11 @@ See DECISION_LOG.md for rationale and opportunity costs (DEC-023 to DEC-027, plu
 - Build and deploy checks: `npm --prefix frontend run build`; `manage.py check --deploy --settings=config.settings.prod` (two known warnings, see Known limitations)
 
 ## Current status
-- Completed: Phase 0 inspection. Git repo on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal`, all earlier documentation committed locally (not pushed). Phases 1 to 3 accepted (Django + DRF + React + cloud PostgreSQL, Revision R2). **Milestone M0 (skeleton) built and verified except the cloud database** (2026-12-19); the skeleton files are uncommitted.
-- In progress: nothing. Waiting for the user's review of M0.
-- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` in a git-ignored `.env` (Q-08), which stops the last M0 gate item (migrate on the cloud database); later, hosting and push permission (Q-13).
-- Not started: M1 onward (auth, books, reader, dashboards), Playwright tests, `docs/TEST_PLAN.md`.
-- Milestone status: M0 built; gate met except "`migrate` works on the cloud DB" (not run). M1 to M15 not started. No clock is kept.
-- Known bugs: none known. Observation: `runserver` refuses to start if the database is unreachable at launch (Django checks migrations); the running API returns 503 from the health check if the database goes away later.
+- Completed: Phase 0 inspection. Git repo on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal` (nothing pushed). Phases 1 to 3 accepted (Django + DRF + React + cloud PostgreSQL, Revision R2). **M0 skeleton committed** (`e372ab7`). **Phase 5 / M1 (auth, sessions, roles) built and verified on a throwaway database** (2026-12-19).
+- In progress: Phase 6 (remaining Must-haves).
+- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` in a git-ignored `.env` (Q-08); every database result so far is from a disposable local PostgreSQL 17 container, nothing has run against the cloud database. Later: hosting and push permission (Q-13).
+- Milestone status: M0 and M1 built (M0 gate still lacks `migrate` on the cloud DB). M2 onward in progress.
+- Known bugs: none known. Known limitation: sign-up reveals whether an email is registered (it must report the duplicate); there is no throttling until M12.
 
 ## Verification evidence
 | Check | Command/method | Actual result | Date |
@@ -707,6 +706,10 @@ See DECISION_LOG.md for rationale and opportunity costs (DEC-023 to DEC-027, plu
 | Dependency audit | `npm audit` | 0 vulnerabilities. `pip-audit` not installed yet (M12) | 2026-12-19 |
 | Secrets and risky APIs | Pattern scan of files git would add; grep for `dangerouslySetInnerHTML`, web storage, raw SQL, `eval` | One match: a placeholder format comment in `.env.example`; no others | 2026-12-19 |
 | README commands | Every command in README.md re-run as written | All exit 0 | 2026-12-19 |
+| M1 backend tests | `with-test-db.ps1 { pytest }` | **98 passed**, 0 failed (auth API, roles, CSRF, sessions, seed, error shape, route sweep) | 2026-12-19 |
+| M1 backend lint/types | `ruff check`, `ruff format --check`, `mypy .` | Clean; 43 source files | 2026-12-19 |
+| M1 frontend | `npm run lint`, `format:check`, `typecheck`, `test`, `build` | All exit 0; **25 tests passed** (3 files) | 2026-12-19 |
+| M1 live workflow | Script over HTTP through the Vite proxy (throwaway DB) | signup 201 (role forced to READER); duplicate email in other case 400; wrong password and unknown email identical 400; login 200 with HttpOnly session cookie; me 200; logout 204; me 401 afterwards; seeded Admin logs in; logout without the CSRF header 403 and the session survives | 2026-12-19 |
 | **Cloud database** | `manage.py migrate` against `DATABASE_URL` | **NOT RUN**: `.env` does not exist | |
 | **CI workflow** | GitHub Actions | **NOT RUN**: nothing pushed | |
 | **Fresh clone** | README on another machine | **NOT RUN** | |

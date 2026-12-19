@@ -23,7 +23,7 @@ def test_api_defaults_are_json_only_session_auth_and_deny_by_default() -> None:
 
     assert rest["DEFAULT_RENDERER_CLASSES"] == ["rest_framework.renderers.JSONRenderer"]
     assert rest["DEFAULT_AUTHENTICATION_CLASSES"] == [
-        "rest_framework.authentication.SessionAuthentication"
+        "accounts.authentication.SessionAuthentication401"
     ]
     assert rest["DEFAULT_PERMISSION_CLASSES"] == ["rest_framework.permissions.IsAuthenticated"]
 

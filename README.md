@@ -11,10 +11,10 @@ PostgreSQL in the cloud. Requirements, design and decisions are in
 
 ## Status
 
-Milestone **M0 (project skeleton)** only. What exists: configuration, a custom `User` model,
-a public `GET /api/health/` endpoint, an OpenAPI schema with generated TypeScript types, a React
-page that shows whether the backend and database are reachable, tests, linters and CI config.
-There is no login, no books and no reading yet; those are milestones M1 onward.
+Milestones **M0 (skeleton)** and **M1 (accounts)** are built. What works: sign-up (always a
+Reader), login, logout, server-side sessions with CSRF protection, Admin and Reader roles checked
+on the server, the first Admin created from configuration, and a React app with login, sign-up
+and role-based pages. Books, reading and dashboards are the following milestones.
 
 ## Prerequisites
 
@@ -56,6 +56,7 @@ paste its values into chat, issues or logs.
 | Variable | Needed for | Notes |
 |---|---|---|
 | `DJANGO_SECRET_KEY` | run | Generate: `& "$HOME\.venvs\reading-portal\Scripts\python.exe" -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | `seed_admin` | The first Admin. The command refuses weak passwords, never prints the password and never changes an existing account |
 | `DATABASE_URL` | run | `postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require` from your cloud provider. Use the direct (non-pooled) string. A non-local host without `sslmode=require` is refused. |
 | `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | production only | Comma-separated |
 | `LOG_LEVEL` | optional | Defaults to INFO |
@@ -67,14 +68,16 @@ paste its values into chat, issues or logs.
 # Terminal 1: apply migrations to your cloud database, then start the API on 127.0.0.1:8000
 cd backend
 & "$HOME\.venvs\reading-portal\Scripts\python.exe" manage.py migrate
+& "$HOME\.venvs\reading-portal\Scripts\python.exe" manage.py seed_admin
 & "$HOME\.venvs\reading-portal\Scripts\python.exe" manage.py runserver
 
 # Terminal 2: start the web app on http://localhost:5173
 npm --prefix frontend run dev
 ```
 
-Open <http://localhost:5173>. The page says whether the server and database are reachable. The
-Vite server forwards `/api` to Django, so the browser only ever talks to one origin.
+Open <http://localhost:5173>. Sign up as a Reader, or log in as the Admin you seeded. The footer
+says whether the server and database are reachable. The Vite server forwards `/api` to Django, so
+the browser only ever talks to one origin (needed for the session and CSRF cookies).
 
 ## Test, lint and type-check
 
@@ -133,11 +136,12 @@ scripts/            with-test-db.ps1 (throwaway test database), link-node-module
 
 ## What has and has not been verified (2026-12-19, Windows 11)
 
-Verified by running them: backend install; ruff, ruff format and mypy; all 42 backend tests on a
+Verified by running them: backend install; ruff, ruff format and mypy; all 98 backend tests on a
 throwaway PostgreSQL 17 container; `makemigrations --check`; OpenAPI generation and validation;
-frontend install, ESLint, Prettier, `tsc`, 5 Vitest tests and the production build; Django on
-`:8000` with Vite on `:5173` serving `/api/health/` through the proxy; a real HTTP 503 when the
-database is unreachable; `check --deploy` (two known warnings, see below).
+frontend install, ESLint, Prettier, `tsc`, 25 Vitest tests and the production build; Django on
+`:8000` with Vite on `:5173`, driving sign-up, login, logout, roles and CSRF over real HTTP through
+the proxy; a real HTTP 503 when the database is unreachable; `check --deploy` (two known warnings,
+see below). The browser UI itself was exercised only through component tests so far.
 
 **Not verified:** connecting to your cloud database (`.env` was not provided); the GitHub Actions
 workflow (nothing has been pushed); a fresh-clone run of this README on another machine; the
