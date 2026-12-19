@@ -23,6 +23,7 @@ from catalog.serializers import (
 from common.pagination import PortalPagination, paginated
 from common.serializers import ErrorResponseSerializer
 from engagement.models import Rating
+from reading.access import ensure_can_read
 from reading.models import LibraryEntry
 from reading.progress import entry_percent
 
@@ -124,6 +125,8 @@ class BookDetailSerializer(BookSummarySerializer):
             "rating_avg",
             "rating_count",
             "in_library",
+            "can_read",
+            "price",
             "description",
             "chapters",
             "my_library",
@@ -176,6 +179,7 @@ class ReaderPageView(APIView):
     )
     def get(self, request: Request, book_id: int, number: int) -> Response:
         book = get_object_or_404(Book, pk=book_id)
+        ensure_can_read(signed_in_user(request), book)
         page = get_object_or_404(Page, book=book, number=number)
         body = {
             "number": page.number,

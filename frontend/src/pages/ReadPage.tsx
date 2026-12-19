@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import { ApiError } from "../api/client";
 import {
@@ -22,6 +22,19 @@ type SaveState = "idle" | "saving" | "saved" | "error";
 export function ReadPage() {
   const id = Number(useParams().id);
   const open = useResource(useCallback(() => openBook(id), [id]));
+  if (open.error?.code === "purchase_required") {
+    return (
+      <section aria-labelledby="locked-heading">
+        <h1 id="locked-heading">This book needs to be bought</h1>
+        <p>It is a paid book. Buy it from its page and you can start reading straight away.</p>
+        <p>
+          <Link className="button" to={`/books/${id}`}>
+            Go to the book page
+          </Link>
+        </p>
+      </section>
+    );
+  }
   return (
     <Loaded resource={open} notFound="This book is no longer available.">
       {(book) => <Reader key={id} book={book} />}

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { ApiError } from "../api/client";
 import { addToLibrary, listBooks, listCategories } from "../api/portal";
 import { Cover, ErrorNote, Loaded, Pager } from "../components/Common";
+import { PriceTag } from "../components/Price";
 import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
 
@@ -153,6 +154,9 @@ export function CatalogPage() {
                       <p className="meta">
                         {book.category}, {book.page_count}{" "}
                         {book.page_count === 1 ? "page" : "pages"}
+                      </p>
+                      <p className="meta">
+                        <PriceTag price={book.price} owned={book.can_read} />
                       </p>
                       <p className="meta stars">
                         {book.rating_avg === null

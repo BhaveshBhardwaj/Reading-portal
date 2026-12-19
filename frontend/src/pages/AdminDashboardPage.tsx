@@ -54,6 +54,18 @@ export function AdminDashboardPage() {
                   <CountUp value={d.total_page_turns} />
                 </dd>
               </div>
+              <div>
+                <dt>Books sold</dt>
+                <dd>
+                  <CountUp value={d.purchases} />
+                </dd>
+              </div>
+              <div>
+                <dt>Revenue</dt>
+                <dd>
+                  <CountUp value={Math.round(d.revenue)} prefix="₹" />
+                </dd>
+              </div>
             </dl>
             <div className="two-col">
               <div>

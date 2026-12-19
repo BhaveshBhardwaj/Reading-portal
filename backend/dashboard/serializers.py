@@ -41,4 +41,6 @@ class AdminDashboardSerializer(serializers.Serializer[Any]):
     pages_per_day = DayPagesSerializer(many=True)
     completed_books = serializers.IntegerField()
     total_page_turns = serializers.IntegerField()
+    purchases = serializers.IntegerField()
+    revenue = serializers.DecimalField(max_digits=12, decimal_places=2, coerce_to_string=False)
     categories = CategoryCountSerializer(many=True)

@@ -1019,6 +1019,58 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/books/{book_id}/purchase/:
+    post:
+      operationId: books_purchase
+      description: 'A demo purchase: it records ownership at the current price. No
+        payment is taken.'
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Purchase'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/books/{book_id}/rating/:
     put:
       operationId: books_rate
@@ -1448,6 +1500,14 @@ components:
         description:
           type: string
           readOnly: true
+        price:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: -1000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
         pages:
           type: array
           items:
@@ -1464,6 +1524,7 @@ components:
       - description
       - id
       - pages
+      - price
       - title
       - updated_at
     AdminBookList:
@@ -1484,6 +1545,14 @@ components:
         cover_url:
           type: string
           readOnly: true
+        price:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: -1000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
         page_count:
           type: integer
           readOnly: true
@@ -1497,6 +1566,7 @@ components:
       - cover_url
       - id
       - page_count
+      - price
       - title
       - updated_at
     AdminDashboard:
@@ -1522,6 +1592,15 @@ components:
           type: integer
         total_page_turns:
           type: integer
+        purchases:
+          type: integer
+        revenue:
+          type: number
+          format: double
+          maximum: 10000000000
+          minimum: -10000000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
         categories:
           type: array
           items:
@@ -1533,6 +1612,8 @@ components:
       - completed_books
       - most_read
       - pages_per_day
+      - purchases
+      - revenue
       - total_books
       - total_page_turns
       - total_users
@@ -1622,6 +1703,17 @@ components:
         in_library:
           type: boolean
           readOnly: true
+        can_read:
+          type: boolean
+          readOnly: true
+        price:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: -1000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
         description:
           type: string
           readOnly: true
@@ -1638,6 +1730,7 @@ components:
           nullable: true
       required:
       - author
+      - can_read
       - category
       - chapters
       - cover_url
@@ -1647,6 +1740,7 @@ components:
       - my_library
       - my_rating
       - page_count
+      - price
       - rating_avg
       - rating_count
       - title
@@ -1684,13 +1778,26 @@ components:
         in_library:
           type: boolean
           readOnly: true
+        can_read:
+          type: boolean
+          readOnly: true
+        price:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: -1000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+          readOnly: true
       required:
       - author
+      - can_read
       - category
       - cover_url
       - id
       - in_library
       - page_count
+      - price
       - rating_avg
       - rating_count
       - title
@@ -1714,6 +1821,12 @@ components:
         description:
           type: string
           maxLength: 1000
+        price:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: 0
+          exclusiveMaximum: true
         pages:
           type: array
           items:
@@ -2111,6 +2224,21 @@ components:
           minimum: 1
       required:
       - page
+    Purchase:
+      type: object
+      properties:
+        owned:
+          type: boolean
+        price_paid:
+          type: number
+          format: double
+          maximum: 1000000
+          minimum: -1000000
+          exclusiveMaximum: true
+          exclusiveMinimum: true
+      required:
+      - owned
+      - price_paid
     RatingInput:
       type: object
       properties:

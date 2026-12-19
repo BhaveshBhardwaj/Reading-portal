@@ -266,6 +266,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/books/{book_id}/purchase/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A demo purchase: it records ownership at the current price. No payment is taken. */
+        post: operations["books_purchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/books/{book_id}/rating/": {
         parameters: {
             query?: never;
@@ -410,6 +427,8 @@ export interface components {
             readonly category: string;
             readonly cover_url: string;
             readonly description: string;
+            /** Format: double */
+            readonly price: number;
             readonly pages: components["schemas"]["Page"][];
             /** Format: date-time */
             readonly updated_at: string;
@@ -420,6 +439,8 @@ export interface components {
             readonly author: string;
             readonly category: string;
             readonly cover_url: string;
+            /** Format: double */
+            readonly price: number;
             readonly page_count: number;
             /** Format: date-time */
             readonly updated_at: string;
@@ -433,6 +454,9 @@ export interface components {
             pages_per_day: components["schemas"]["DayPages"][];
             completed_books: number;
             total_page_turns: number;
+            purchases: number;
+            /** Format: double */
+            revenue: number;
             categories: components["schemas"]["CategoryCount"][];
         };
         /** @description What an Admin sees of an account. There is no password or hash field at all (AC-015). */
@@ -465,6 +489,9 @@ export interface components {
             readonly rating_avg: number | null;
             readonly rating_count: number;
             readonly in_library: boolean;
+            readonly can_read: boolean;
+            /** Format: double */
+            readonly price: number;
             readonly description: string;
             chapters: components["schemas"]["Chapter"][];
             my_library: components["schemas"]["MyLibraryState"] | null;
@@ -482,6 +509,9 @@ export interface components {
             readonly rating_avg: number | null;
             readonly rating_count: number;
             readonly in_library: boolean;
+            readonly can_read: boolean;
+            /** Format: double */
+            readonly price: number;
         };
         /** @description Admin input for creating or replacing a book together with its ordered pages. */
         BookWrite: {
@@ -490,6 +520,8 @@ export interface components {
             category: string;
             cover_url?: string;
             description?: string;
+            /** Format: double */
+            price?: number;
             pages: components["schemas"]["PageInput"][];
         };
         Bookmark: {
@@ -639,6 +671,11 @@ export interface components {
         };
         ProgressInput: {
             page: number;
+        };
+        Purchase: {
+            owned: boolean;
+            /** Format: double */
+            price_paid: number;
         };
         RatingInput: {
             value: number;
@@ -1857,6 +1894,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReaderPage"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    books_purchase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Purchase"];
                 };
             };
             400: {

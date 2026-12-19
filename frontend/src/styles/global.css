@@ -2057,3 +2057,74 @@ td:nth-child(n + 4) {
 td button {
   white-space: nowrap;
 }
+
+.price {
+  display: inline-block;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.price-free {
+  background: rgb(26 127 75 / 14%);
+  color: var(--ok);
+}
+
+.price-owned {
+  background: var(--line);
+  color: var(--muted);
+}
+
+.detail-price .price {
+  padding: 0.25rem 0.9rem;
+  font-size: 1.15rem;
+}
+
+.buy {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #fff;
+}
+
+.detail-hero > .cover,
+.featured > .cover,
+.card > .cover,
+.cover-picker > .cover {
+  align-self: flex-start;
+}
+
+.detail-hero > div:not(.cover) {
+  min-width: min(100%, 14rem);
+}
+
+@media (width <= 40rem) {
+  .detail-hero,
+  .featured {
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.1rem;
+  }
+
+  .detail-hero > .cover-lg,
+  .featured > .cover-lg {
+    width: 8.5rem;
+  }
+}
+
+@media (width <= 52rem) {
+  .shell,
+  .shell-public {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main-nav {
+    max-width: 100%;
+  }
+}
+
+.shell-public {
+  grid-template-columns: minmax(0, 1fr);
+}

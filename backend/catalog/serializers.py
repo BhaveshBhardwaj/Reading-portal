@@ -44,6 +44,9 @@ class BookWriteSerializer(serializers.Serializer[Any]):
     description = serializers.CharField(
         max_length=MAX_CHARS_DESCRIPTION, allow_blank=True, required=False
     )
+    price = serializers.DecimalField(
+        max_digits=8, decimal_places=2, min_value=0, required=False, coerce_to_string=False
+    )
     pages = PageInputSerializer(many=True, allow_empty=False)
 
     def validate_cover_url(self, value: str) -> str:
@@ -78,6 +81,7 @@ class BookWriteSerializer(serializers.Serializer[Any]):
         pages = validated_data.pop("pages")
         validated_data.setdefault("cover_url", "")
         validated_data.setdefault("description", "")
+        validated_data.setdefault("price", 0)
         for field, value in validated_data.items():
             setattr(instance, field, value)
         instance.save()
@@ -102,15 +106,30 @@ def _replace_pages(book: Book, pages: list[dict[str, Any]]) -> None:
 
 class AdminBookListSerializer(serializers.ModelSerializer[Book]):
     page_count = serializers.IntegerField(read_only=True)
+    price = serializers.DecimalField(
+        max_digits=8, decimal_places=2, coerce_to_string=False, read_only=True
+    )
 
     class Meta:
         model = Book
-        fields = ("id", "title", "author", "category", "cover_url", "page_count", "updated_at")
+        fields = (
+            "id",
+            "title",
+            "author",
+            "category",
+            "cover_url",
+            "price",
+            "page_count",
+            "updated_at",
+        )
         read_only_fields = fields
 
 
 class AdminBookDetailSerializer(serializers.ModelSerializer[Book]):
     pages = PageSerializer(many=True, read_only=True)
+    price = serializers.DecimalField(
+        max_digits=8, decimal_places=2, coerce_to_string=False, read_only=True
+    )
 
     class Meta:
         model = Book
@@ -121,6 +140,7 @@ class AdminBookDetailSerializer(serializers.ModelSerializer[Book]):
             "category",
             "cover_url",
             "description",
+            "price",
             "pages",
             "updated_at",
         )
@@ -134,6 +154,10 @@ class BookSummarySerializer(serializers.ModelSerializer[Book]):
     rating_avg = serializers.FloatField(read_only=True, allow_null=True)
     rating_count = serializers.IntegerField(read_only=True)
     in_library = serializers.BooleanField(read_only=True)
+    can_read = serializers.BooleanField(read_only=True)
+    price = serializers.DecimalField(
+        max_digits=8, decimal_places=2, coerce_to_string=False, read_only=True
+    )
 
     class Meta:
         model = Book
@@ -147,6 +171,8 @@ class BookSummarySerializer(serializers.ModelSerializer[Book]):
             "rating_avg",
             "rating_count",
             "in_library",
+            "can_read",
+            "price",
         )
         read_only_fields = fields
 

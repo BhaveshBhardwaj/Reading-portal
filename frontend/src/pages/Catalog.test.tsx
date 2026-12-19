@@ -16,6 +16,8 @@ const book = (id: number, title: string, inLibrary = false) => ({
   rating_avg: null,
   rating_count: 0,
   in_library: inLibrary,
+  can_read: true,
+  price: 0,
 });
 const paged = (results: ReturnType<typeof book>[]) => ({
   count: results.length,

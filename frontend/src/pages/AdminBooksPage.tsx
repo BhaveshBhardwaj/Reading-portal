@@ -5,6 +5,7 @@ import { Link, useSearchParams } from "react-router";
 import { ApiError } from "../api/client";
 import { adminDeleteBook, adminListBooks } from "../api/portal";
 import { Cover, ErrorNote, Loaded, Pager } from "../components/Common";
+import { formatPrice } from "../components/Price";
 import { useResource } from "../hooks/useResource";
 
 export function AdminBooksPage() {
@@ -73,6 +74,7 @@ export function AdminBooksPage() {
                     <th scope="col">Title</th>
                     <th scope="col">Author</th>
                     <th scope="col">Category</th>
+                    <th scope="col">Price</th>
                     <th scope="col">Pages</th>
                     <th scope="col">Actions</th>
                   </tr>
@@ -86,6 +88,7 @@ export function AdminBooksPage() {
                       <td>{b.title}</td>
                       <td>{b.author}</td>
                       <td>{b.category}</td>
+                      <td>{formatPrice(b.price)}</td>
                       <td>{b.page_count}</td>
                       <td>
                         <Link to={`/admin/books/${b.id}`}>Edit</Link>{" "}

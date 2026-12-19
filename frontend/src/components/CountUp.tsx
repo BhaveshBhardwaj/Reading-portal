@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** A number that counts up once when it appears (shown as-is when motion is reduced). */
-export function CountUp({ value }: { value: number }) {
+export function CountUp({ value, prefix = "" }: { value: number; prefix?: string }) {
   const [shown, setShown] = useState(0);
   const still = value === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
@@ -22,5 +22,10 @@ export function CountUp({ value }: { value: number }) {
       cancelAnimationFrame(frame);
     };
   }, [value, still]);
-  return <>{(still ? value : shown).toLocaleString()}</>;
+  return (
+    <>
+      {prefix}
+      {(still ? value : shown).toLocaleString()}
+    </>
+  );
 }

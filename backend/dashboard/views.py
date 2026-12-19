@@ -1,7 +1,7 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -16,6 +16,7 @@ from catalog.models import Book
 from catalog.queries import page_count_subquery
 from common.serializers import ErrorResponseSerializer
 from dashboard.serializers import AdminDashboardSerializer, ReaderDashboardSerializer
+from engagement.models import Purchase
 from reading.models import LibraryEntry, ReadingEvent
 from reading.progress import library_item
 
@@ -147,6 +148,8 @@ class AdminDashboardView(APIView):
                 status=LibraryEntry.Status.COMPLETED
             ).count(),
             "total_page_turns": ReadingEvent.objects.count(),
+            "purchases": Purchase.objects.count(),
+            "revenue": Purchase.objects.aggregate(total=Sum("price_paid"))["total"] or 0,
             "categories": list(
                 Book.objects.values("category")
                 .annotate(books=Count("pk"))

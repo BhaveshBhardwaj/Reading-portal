@@ -1,5 +1,7 @@
 from django.db.models import (
     Avg,
+    BooleanField,
+    Case,
     Count,
     DecimalField,
     Exists,
@@ -7,12 +9,14 @@ from django.db.models import (
     OuterRef,
     QuerySet,
     Subquery,
+    Value,
+    When,
 )
 from django.db.models.functions import Coalesce, Round
 
 from accounts.models import User
 from catalog.models import Book, Page
-from engagement.models import Rating
+from engagement.models import Purchase, Rating
 from reading.models import LibraryEntry
 
 
@@ -44,7 +48,12 @@ def with_stats(queryset: QuerySet[Book]) -> QuerySet[Book]:
 def with_library_flag(queryset: QuerySet[Book], user: User) -> QuerySet[Book]:
     """Adds ``in_library``: whether ``user`` has this book in their library."""
     return queryset.annotate(
-        in_library=Exists(LibraryEntry.objects.filter(book=OuterRef("pk"), user=user))
+        in_library=Exists(LibraryEntry.objects.filter(book=OuterRef("pk"), user=user)),
+        can_read=Case(
+            When(price=0, then=Value(True)),
+            default=Exists(Purchase.objects.filter(book=OuterRef("pk"), user=user)),
+            output_field=BooleanField(),
+        ),
     )
 
 

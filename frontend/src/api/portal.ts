@@ -47,6 +47,8 @@ export const getPage = (id: number, n: number, signal?: AbortSignal) =>
   apiJson<ReaderPage>(`/api/books/${id}/pages/${n}/`, { signal });
 export const openBook = (id: number) =>
   apiJson<OpenBook>(`/api/books/${id}/open/`, { method: "POST" });
+export const purchaseBook = (id: number) =>
+  apiJson<{ owned: boolean; price_paid: number }>(`/api/books/${id}/purchase/`, { method: "POST" });
 export const rateBook = (id: number, value: number) =>
   apiJson<{ my_rating: number; rating_avg: number; rating_count: number }>(
     `/api/books/${id}/rating/`,

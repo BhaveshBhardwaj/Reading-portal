@@ -24,6 +24,11 @@ class BookmarkUpdateSerializer(serializers.Serializer[Any]):
     note = serializers.CharField(max_length=500, allow_blank=True)
 
 
+class PurchaseSerializer(serializers.Serializer[Any]):
+    owned = serializers.BooleanField()
+    price_paid = serializers.DecimalField(max_digits=8, decimal_places=2, coerce_to_string=False)
+
+
 class RatingInputSerializer(serializers.Serializer[Any]):
     # IntegerField accepts "4" and 4.0 but not 3.5, 0, 6 or text once bounded.
     value = serializers.IntegerField(min_value=1, max_value=5)

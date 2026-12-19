@@ -1,10 +1,18 @@
 import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { addToLibrary, getBook, rateBook, removeFromLibrary, setStatus } from "../api/portal";
+import {
+  addToLibrary,
+  getBook,
+  purchaseBook,
+  rateBook,
+  removeFromLibrary,
+  setStatus,
+} from "../api/portal";
 import type { LibraryStatus } from "../api/portal";
 import { ApiError } from "../api/client";
 import { Cover, ErrorNote, Loaded, ProgressBar } from "../components/Common";
+import { formatPrice, PriceTag } from "../components/Price";
 import { useToast } from "../components/Toast";
 import { useResource } from "../hooks/useResource";
 
@@ -47,6 +55,9 @@ export function BookDetailPage() {
               <p className="eyebrow">{b.category}</p>
               <h1 id="book-heading">{b.title}</h1>
               <p className="byline">by {b.author}</p>
+              <p className="detail-price">
+                <PriceTag price={b.price} owned={b.can_read} />
+              </p>
               <p className="stars">
                 {b.rating_avg === null
                   ? "No ratings yet"
@@ -69,11 +80,30 @@ export function BookDetailPage() {
                 <ErrorNote error={error} notFound="This book is no longer available." />
               ) : null}
               <div className="actions">
-                <Link className="button" to={`/read/${b.id}`}>
-                  {b.my_library === null || b.my_library.status === "PENDING"
-                    ? "Start reading"
-                    : `Resume on page ${b.my_library.last_page}`}
-                </Link>
+                {b.can_read ? null : (
+                  <button
+                    type="button"
+                    className="buy"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Buy "${b.title}" for ${formatPrice(b.price)}? This is a demo checkout: no payment is taken.`,
+                        )
+                      ) {
+                        void run(() => purchaseBook(b.id), "Purchased. Enjoy the book!");
+                      }
+                    }}
+                  >
+                    Buy for {formatPrice(b.price)}
+                  </button>
+                )}
+                {b.can_read ? (
+                  <Link className="button" to={`/read/${b.id}`}>
+                    {b.my_library === null || b.my_library.status === "PENDING"
+                      ? "Start reading"
+                      : `Resume on page ${b.my_library.last_page}`}
+                  </Link>
+                ) : null}
                 {b.my_library === null ? (
                   <button
                     type="button"

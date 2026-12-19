@@ -41,6 +41,8 @@ def test_catalog_lists_cover_title_author_category_and_page_count(
         "rating_avg": None,
         "rating_count": 0,
         "in_library": False,
+        "can_read": True,
+        "price": 0.0,
     }
 
 

@@ -13,11 +13,12 @@ from accounts.models import User
 from accounts.permissions import IsReader
 from catalog.models import Book
 from common.serializers import ErrorResponseSerializer
-from engagement.models import Bookmark, Rating
+from engagement.models import Bookmark, Purchase, Rating
 from engagement.serializers import (
     BookmarkCreateSerializer,
     BookmarkSerializer,
     BookmarkUpdateSerializer,
+    PurchaseSerializer,
     RatingInputSerializer,
     RatingSummarySerializer,
 )
@@ -128,3 +129,26 @@ class RatingView(APIView):
             "rating_count": totals["n"],
         }
         return Response(RatingSummarySerializer(body).data)
+
+
+class PurchaseView(APIView):
+    permission_classes = (IsReader,)
+
+    @extend_schema(
+        operation_id="books_purchase",
+        request=None,
+        responses={200: PurchaseSerializer, 201: PurchaseSerializer, **ERRORS},
+    )
+    def post(self, request: Request, book_id: int) -> Response:
+        """A demo purchase: it records ownership at the current price. No payment is taken."""
+        user = _reader(request)
+        book = get_object_or_404(Book, pk=book_id)
+        purchase, created = Purchase.objects.get_or_create(
+            user=user, book=book, defaults={"price_paid": book.price}
+        )
+        LibraryEntry.objects.get_or_create(user=user, book=book)
+        body = {"owned": True, "price_paid": purchase.price_paid}
+        return Response(
+            PurchaseSerializer(body).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )

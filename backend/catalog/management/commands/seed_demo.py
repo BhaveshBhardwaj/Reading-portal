@@ -20,10 +20,18 @@ from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Book, Page
-from engagement.models import Bookmark, Rating
+from engagement.models import Bookmark, Purchase, Rating
 from reading.models import LibraryEntry, ReadingEvent
 
 DATA = Path(__file__).resolve().parents[2] / "demo_data" / "books.json"
+PRICES = {
+    "alice": 0,
+    "sherlock": 199,
+    "pride": 149,
+    "frankenstein": 99,
+    "timemachine": 0,
+    "dracula": 249,
+}
 DESCRIPTIONS = {
     "alice": "Bored on a riverbank, Alice follows a waistcoated rabbit down a hole and into a world where size, time and logic keep changing. Carroll's 1865 story is a comic, strange and endlessly quotable journey.",
     "sherlock": "Twelve cases from London's most famous consulting detective, narrated by his friend Dr Watson. Disguises, puzzles and sharp deductions, from a royal scandal to a gang of red-headed men.",
@@ -59,6 +67,7 @@ class Command(BaseCommand):
                 category=item["category"],
                 cover_url=f"/covers/{item['key']}.svg",
                 description=DESCRIPTIONS[item["key"]],
+                price=PRICES[item["key"]],
             )
             Page.objects.bulk_create(
                 Page(book=book, number=n, chapter_title=p["chapter_title"], text=p["text"])
@@ -83,6 +92,8 @@ class Command(BaseCommand):
                     furthest_page=last,
                     first_opened_at=now - timedelta(days=14),
                 )
+                if book.price > 0:
+                    Purchase.objects.create(user=reader, book=book, price_paid=book.price)
                 ReadingEvent.objects.bulk_create(
                     ReadingEvent(
                         user=reader,

@@ -15,6 +15,7 @@ from catalog.models import Book, Page
 from catalog.queries import page_count_subquery
 from common.serializers import ErrorResponseSerializer
 from engagement.models import Bookmark
+from reading.access import ensure_can_read
 from reading.models import LibraryEntry
 from reading.progress import (
     current_page,
@@ -132,6 +133,7 @@ class OpenBookView(APIView):
     def post(self, request: Request, book_id: int) -> Response:
         user = _reader(request)
         book = get_object_or_404(Book, pk=book_id)
+        ensure_can_read(user, book)
         entry, page_count = open_book(user, book)
         chapters = [
             {"title": p.chapter_title, "page": p.number}
@@ -165,6 +167,7 @@ class ProgressView(APIView):
         data = ProgressInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         book = get_object_or_404(Book, pk=book_id)
+        ensure_can_read(user, book)
         entry, page_count = record_progress(user, book, data.validated_data["page"])
         body = {
             "last_page": entry.last_page,

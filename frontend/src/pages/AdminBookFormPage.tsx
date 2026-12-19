@@ -32,6 +32,7 @@ function BookForm({
     category: string;
     cover_url: string;
     description: string;
+    price: string;
     pages: PageDraft[];
   };
 }) {
@@ -41,6 +42,7 @@ function BookForm({
   const [category, setCategory] = useState(initial.category);
   const [coverUrl, setCoverUrl] = useState(initial.cover_url);
   const [description, setDescription] = useState(initial.description);
+  const [price, setPrice] = useState(initial.price);
   const [pages, setPages] = useState(initial.pages);
   const [fields, setFields] = useState<Readonly<Record<string, readonly string[]>>>({});
   const [error, setError] = useState<ApiError | null>(null);
@@ -58,6 +60,7 @@ function BookForm({
         category,
         cover_url: coverUrl,
         description,
+        price: Number(price === "" ? "0" : price),
         pages: pages.map((p) => ({ chapter_title: p.chapter_title, text: p.text })),
       });
       void navigate("/admin/books");
@@ -152,6 +155,20 @@ function BookForm({
           </p>
         </div>
       </div>
+      <label>
+        Price in rupees (0 makes the book free)
+        <input
+          type="number"
+          min={0}
+          max={99999}
+          step="0.01"
+          value={price}
+          onChange={(e) => {
+            setPrice(e.target.value);
+          }}
+        />
+      </label>
+      {fields.price !== undefined ? <p className="form-error">{fields.price.join(" ")}</p> : null}
       <FormField
         label="Cover image URL or /covers/ path (optional)"
         maxLength={500}
@@ -234,6 +251,7 @@ function EditBook({ id }: { id: number }) {
             category: b.category,
             cover_url: b.cover_url,
             description: b.description,
+            price: String(b.price),
             pages: b.pages.map((p) => ({
               key: nextKey++,
               chapter_title: p.chapter_title,
@@ -261,6 +279,7 @@ export function AdminBookFormPage() {
             category: "",
             cover_url: "",
             description: "",
+            price: "0",
             pages: first,
           }}
         />
