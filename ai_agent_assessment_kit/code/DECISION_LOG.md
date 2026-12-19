@@ -481,3 +481,27 @@ These supersede DEC-002, 003, 013, 014, 015, 019 and 020, revise DEC-008, and ke
 - Risks / downsides: Scope creep; the common-password check slightly tightens the accepted password rule.
 - Validation / evidence: AC-055 to AC-063 executed in their milestones.
 - Revisit if: Scope starts to threaten the gates; fall back to DEC-001 order and drop the lowest-value Should item.
+
+## Phase 4 entries (Project skeleton, milestone M0) — built 2026-12-19, awaiting the user's review
+
+### DEC-028 — M0 skeleton: version pins, deferrals and workarounds
+- Date / SDLC phase: 2026-12-19, Implementation (M0)
+- Requirement(s) affected: NFR-004, 010, 011, 012, 013; DEC-025 (dependencies)
+- Problem: Building the skeleton exposed conflicts between the planned versions and the tools, and some planned items were not yet needed.
+- Constraints: Pin exact versions; add only justified dependencies; no persistent local data store; the repository is inside OneDrive; the installed Node is 24.11.0.
+- Options and choices (each was forced by evidence from a real install or run):
+  1. **TypeScript 5.9.3, not 7.1.2.** `openapi-typescript` 7.13.0 declares a peer of TypeScript `^5.x` and typescript-eslint 8.76.0 declares `<6.1.0`; npm refused the install with 7.x and 6.0.3. Alternative: drop the generated API types (loses AC-062's contract check) or force the install (an unsupported combination). Chosen: 5.9.3, the newest version both accept.
+  2. **jsdom 29.1.1, not 31.3.0.** 31.x requires Node 24.15 or newer (npm warned EBADENGINE); this machine has 24.11.0. 29.1.1 supports Node 24.0 and above.
+  3. **Python environment at `$HOME\.venvs\reading-portal`, not `%LOCALAPPDATA%`.** A folder this app creates directly in `%LOCALAPPDATA%` is private to the app and is deleted if the app is uninstalled.
+  4. **`node_modules`: install first, then a script moves it outside OneDrive and links it back.** npm removes a junction placed beforehand ("Removing non-directory"), and the real target folder must itself be named `node_modules`, otherwise Node cannot resolve any package's dependencies (first attempt failed this way). Cost: re-run `scripts/link-node-modules.ps1` after each install; OneDrive may sync some files briefly during an install. Alternative not chosen: move the whole repository out of OneDrive (the user's decision; Q-12 promised to ask first).
+  5. **Test database by script block.** `scripts/with-test-db.ps1 { ... }` replaces an argument list, because PowerShell reads `-v` and `-p` as abbreviations of its own common parameters (found when `-p no:cacheprovider` failed).
+  6. **`unique=True` on `User.email` plus a `Lower(email)` unique constraint.** Django's system check (auth.E003) requires the sign-in field itself to be unique; the case-insensitive constraint is what actually prevents `A@x.com` and `a@x.com`. Cost: one extra index.
+  7. **Deferred, each to the milestone that first needs it:** React Router and TanStack Query (M1), Playwright and axe (M1 onward), `pip-audit` and `bandit` (M12 and CI), Django `DATABASES` statement timeout (M12, set on the database role because poolers reject the startup option), HSTS and SSL redirect (M12/M14, depend on the host).
+  8. **Dropped `MIGRATION_DATABASE_URL`.** Use the provider's direct (non-pooled) URL for everything for now; revisit if pooling is adopted.
+  9. **`manage.py` defaults to development settings, `wsgi.py` to production settings.** Production refuses to start without `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`; tests generate a random secret key per run, so no secret exists in source.
+- Reason for choice: Each choice follows from an observed failure or a stated constraint rather than preference.
+- Opportunity cost: Older TypeScript and jsdom majors (revisit when `openapi-typescript` supports TypeScript 6 or 7, and when Node is upgraded); an extra relink step after installs.
+- Expected benefit: A skeleton whose checks all ran and passed on the real toolchain, with no forced or unsupported dependency combinations.
+- Risks / downsides: A pinned older toolchain drifts; OneDrive may still touch `node_modules` during an install; the cloud database step is untested.
+- Validation / evidence: PROJECT_CONTEXT "Verification evidence" (42 backend tests, 5 frontend tests, ruff, mypy, ESLint, tsc, build, live health checks incl. a real 503).
+- Revisit if: `openapi-typescript` or typescript-eslint release support for a newer TypeScript; Node is upgraded to 24.15 or later; OneDrive causes sync problems with `node_modules`.

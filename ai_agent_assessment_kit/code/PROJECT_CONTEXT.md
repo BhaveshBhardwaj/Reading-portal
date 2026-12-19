@@ -18,8 +18,10 @@ Distinguish verified facts from assumptions.
 > supersedes the Next.js design and the 230-minute plan: see "Revision R2" and
 > "Design (Phase 3, Django + DRF + React)". The plan has **no clock**; it runs in
 > milestones M0 to M15, each ending in a gate.
-> Next: Phase 4 (project skeleton = milestone M0), blocked until the user provides
-> a cloud PostgreSQL `DATABASE_URL` and approves pulling the PostgreSQL Docker image.
+> Phase 4 (project skeleton = milestone M0) was **built on 2026-12-19 and awaits the user's
+> review**. Everything that can run without a cloud database was run and passed (see
+> "Verification evidence"). Still blocked: connecting to the cloud database (the user has
+> not created `.env`), so the M0 gate is **partly met**. The skeleton is not committed.
 > Items tagged `[A-xx]` are accepted assumptions; `[Q-xx]` questions are
 > resolved in "Assumptions and open questions" below.
 
@@ -518,7 +520,7 @@ This replaces my Next.js design. It was approved by "Approve Django stack".
 
 The result depends on one judgment: hand-written session, CSRF, validation and migration code scores as riskier than Django's tested equivalents. A TypeScript-strong, Python-weak developer would reasonably pick Next.js; the user chose Django.
 
-**Database specifics for Django on a cloud PostgreSQL:** TLS required (`sslmode=require`); connection settings parsed from `DATABASE_URL` in a few lines (no extra package); if the provider's pooled endpoint is used, `CONN_MAX_AGE=0` and server-side cursors disabled, and migrations use a separate direct URL (`MIGRATION_DATABASE_URL`); 10 s connection timeout and a 10 s statement timeout. Django's test runner creates a `test_` database, so tests point at the Docker database and refuse to run unless its host is `localhost` or `127.0.0.1` and differs from `DATABASE_URL`.
+**Database specifics for Django on a cloud PostgreSQL:** TLS required (`sslmode=require`); connection settings parsed from `DATABASE_URL` in a few lines (no extra package); if the provider's pooled endpoint is used, `CONN_MAX_AGE=0` and server-side cursors disabled, and migrations use the provider's direct (non-pooled) URL, so a separate `MIGRATION_DATABASE_URL` was dropped in M0 as unnecessary; 10 s connection timeout. The 10 s statement timeout moves to the database role in M12, because poolers such as Neon's reject the startup option. Django's test runner creates a `test_` database, so tests point at the Docker database and refuse to run unless its host is `localhost` or `127.0.0.1` and differs from `DATABASE_URL`.
 
 ### 2. Architecture and components
 ```
@@ -580,7 +582,7 @@ Reading payload: `{ bookId, title, page: { number, text, chapterTitle }, totalPa
 
 ### 5. Frontend routes and state
 Routes (React Router): `/login`, `/signup`; Reader `/`, `/books`, `/books/:id`, `/read/:bookId`, `/library`, `/dashboard`, `/bookmarks`; Admin `/admin`, `/admin/books`, `/admin/books/new`, `/admin/books/:id/edit`, `/admin/users`, `/admin/users/new`, `/admin/users/:id/edit`.
-- **State:** TanStack Query holds server state (caching, retries with backoff, which also rides out a cloud cold start); the current user comes from `/api/auth/me/`. No Redux and **no browser storage** (NFR-012).
+- **State:** TanStack Query holds server state (caching, retries with backoff, which also rides out a cloud cold start); the current user comes from `/api/auth/me/`. TanStack Query and React Router are added in M1, when first needed; the M0 skeleton uses plain `fetch` and one page. No Redux and **no browser storage** (NFR-012).
 - **Reader:** Next/Previous, jump to a page number, chapter table of contents, left/right arrow keys, a live region announcing "Page X of Y", focus moved to the page heading on a turn, reduced-motion respected.
 - **Admin book editor:** a structured list of pages (optional chapter title and text each) with a paste-and-split helper (`---PAGE---`) that fills the list on the client.
 - **Charts:** SVG bars with a visible data table. **Styling:** CSS modules and design tokens; mobile first; targets at least 44 px.
@@ -635,13 +637,13 @@ JSON lines to the console only (no files, NFR-012), with timestamp, level, event
   frontend/   package.json  vite.config.ts  tsconfig.json  eslint.config.js
     src/      api/ components/ pages/ hooks/ styles/ routes.tsx main.tsx
     tests/    e2e/
-  scripts/    test-db.ps1  gen-api-types.ps1
+  scripts/    with-test-db.ps1  link-node-modules.ps1
   docs/       TEST_PLAN.md  openapi.yaml  ARCHITECTURE.md  RUNBOOK.md
   .github/workflows/ci.yml   .env.example   .gitignore   README.md
   ai_agent_assessment_kit/   existing kit and project documents (kept as is)
 ```
-- **OneDrive:** the Python virtual environment lives outside the synced folder, and `frontend/node_modules` is a junction pointing outside it (verified in M0).
-- **Configuration variables:** `DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` (production), `DATABASE_URL`, `MIGRATION_DATABASE_URL` (optional), `TEST_DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DEMO_USER_PASSWORD`, `LOG_LEVEL`. No credential has a default in code.
+- **OneDrive (verified in M0):** the Python virtual environment is `$HOME\.venvs\reading-portal`. npm cannot install into a junction (it removes it), so `npm install` runs first and `scripts/link-node-modules.ps1` then moves `node_modules` to `$HOME\.node-modules\reading-portal-frontend\node_modules` and links it back; the real folder must itself be named `node_modules` or Node cannot resolve dependencies. The script is re-run after every install. (A folder this app creates directly under `%LOCALAPPDATA%` would be private to the app, so that location was not used.)
+- **Configuration variables:** `DJANGO_SETTINGS_MODULE`, `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` (production), `DATABASE_URL`, `TEST_DATABASE_URL` (set by `with-test-db.ps1`), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DEMO_USER_PASSWORD`, `LOG_LEVEL`. No credential has a default in code.
 - **Seeding:** `seed_admin` is idempotent; `seed_demo --reset` refills realistic demo data (public-domain or self-written books with chapters, Readers, 14 days of activity) in the cloud database.
 
 ### 11. Choices that are still yours
@@ -660,40 +662,62 @@ JSON lines to the console only (no files, NFR-012), with timestamp, level, event
 - Libraries: `psycopg`, `argon2-cffi`, `djangorestframework`, `drf-spectacular`; frontend `react-router`, `@tanstack/react-query`; dev tooling in section 1
 - Architecture: modular Django monolith plus a React SPA, one origin in production
 - Deployment target: local for development; cloud hosting in M14, your call
+- **Versions pinned and proven in M0 (2026-12-19):** Django 5.2.20, DRF 3.18.3, drf-spectacular 0.30.0, psycopg 3.3.10, argon2-cffi 25.1.0; pytest 9.2.0, pytest-django 4.14.0, ruff 0.17.8, mypy 2.5.0, django-stubs 6.1.3, djangorestframework-stubs 3.18.2; React 19.3.1, Vite 8.4.4, @vitejs/plugin-react 6.3.1, **TypeScript 5.9.3** (not 7.1.2: `openapi-typescript` 7.13.0 needs 5.x and typescript-eslint 8.76.0 needs below 6.1), ESLint 10.17.0, typescript-eslint 8.76.0, Prettier 3.10.3, Vitest 5.1.2, **jsdom 29.1.1** (not 31.3.0: that needs Node 24.15 or newer, and this machine has 24.11.0), Testing Library, @types/node 24.19.5. Test database image: `postgres:17-alpine`. React Router, TanStack Query, `pip-audit`, `bandit` and Playwright are not installed yet; each arrives with the milestone that needs it (DEC-028).
 See DECISION_LOG.md for rationale and opportunity costs (DEC-023 to DEC-027, plus DEC-017, 018, 021).
 
 ## Commands
-**Planned, not yet run:** no project files exist yet. Each is verified and the real output recorded in M0.
-- Python environment (outside OneDrive): `py -3.13 -m venv "$env:LOCALAPPDATA\reading-portal\venv"`, then activate it
-- Install: `pip install -r backend/requirements-dev.txt`, and `npm --prefix frontend install` (commit the lockfile)
-- Configure: copy `.env.example` to `.env` and fill in `DATABASE_URL` yourself
-- Migrate and seed: `python backend/manage.py migrate`, `seed_admin`, `seed_demo`
-- Development: `python backend/manage.py runserver` and `npm --prefix frontend run dev`
-- Test: `scripts/test-db.ps1 up`; `pytest` (in `backend`); `npm --prefix frontend test`; `npm --prefix frontend run e2e`; `scripts/test-db.ps1 down`
-- Lint/format: `ruff check backend`, `ruff format --check backend`, `npm --prefix frontend run lint`, `npm --prefix frontend run format:check`
-- Type-check: `mypy backend`, `npm --prefix frontend run typecheck`
-- API schema: `python backend/manage.py spectacular --file docs/openapi.yaml`, then `npm --prefix frontend run gen:api`
-- Build and deploy checks: `npm --prefix frontend run build`; `python backend/manage.py check --deploy` with production settings
+**Verified in M0 (2026-12-19).** The full, runnable list is in `README.md`; these are the same commands.
+- Python environment (outside OneDrive): `py -3.13 -m venv "$HOME\.venvs\reading-portal"`, then call tools by full path (`$venv = "$HOME\.venvs\reading-portal\Scripts"`)
+- Install: `& "$venv\python.exe" -m pip install -r backend\requirements-dev.txt`; `npm --prefix frontend install`, then `.\scripts\link-node-modules.ps1`
+- Configure: copy `.env.example` to `.env` and fill in `DJANGO_SECRET_KEY` and `DATABASE_URL` yourself
+- Migrate: `python manage.py migrate` in `backend` (verified on a throwaway database only; **not** yet on the cloud database)
+- Development: `python manage.py runserver` in `backend`, and `npm --prefix frontend run dev`, then open http://localhost:5173
+- Backend tests: `docker pull postgres:17-alpine` once, then in `backend`: `..\scripts\with-test-db.ps1 { & "$venv\pytest.exe" }`
+- Frontend tests: `npm --prefix frontend test` (Playwright end-to-end tests arrive with M1)
+- Lint/format: `ruff check .` and `ruff format --check .` in `backend`; `npm --prefix frontend run lint` and `run format:check`
+- Type-check: `mypy .` in `backend`; `npm --prefix frontend run typecheck`
+- API schema: `manage.py spectacular --settings=config.settings.test --validate --fail-on-warn --file ..\docs\openapi.yaml`, then `npm --prefix frontend run gen:api`
+- Build and deploy checks: `npm --prefix frontend run build`; `manage.py check --deploy --settings=config.settings.prod` (two known warnings, see Known limitations)
 
 ## Current status
-- Completed: Phase 0 inspection. Git repo initialized on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal`, `.gitignore` and the assessment kit committed (local commits, not pushed). Phase 1 requirements accepted; Phase 2 plan approved and then superseded; Phase 3 design approved (Django + DRF + React + cloud PostgreSQL, Revision R2).
-- In progress: nothing. Waiting for the Phase 4 prompt (milestone M0). Docker Desktop was started on request and is running (engine 28.5.1).
-- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` (Q-08); approval to pull the PostgreSQL Docker image; later, hosting and push permission (Q-13).
-- Not started: M0 onward, all implementation, tests, README.
-- Milestone status: design approved; M0 to M15 not started. No clock is kept.
-- Known bugs: none (no code).
+- Completed: Phase 0 inspection. Git repo on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal`, all earlier documentation committed locally (not pushed). Phases 1 to 3 accepted (Django + DRF + React + cloud PostgreSQL, Revision R2). **Milestone M0 (skeleton) built and verified except the cloud database** (2026-12-19); the skeleton files are uncommitted.
+- In progress: nothing. Waiting for the user's review of M0.
+- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` in a git-ignored `.env` (Q-08), which stops the last M0 gate item (migrate on the cloud database); later, hosting and push permission (Q-13).
+- Not started: M1 onward (auth, books, reader, dashboards), Playwright tests, `docs/TEST_PLAN.md`.
+- Milestone status: M0 built; gate met except "`migrate` works on the cloud DB" (not run). M1 to M15 not started. No clock is kept.
+- Known bugs: none known. Observation: `runserver` refuses to start if the database is unreachable at launch (Django checks migrations); the running API returns 503 from the health check if the database goes away later.
 
 ## Verification evidence
 | Check | Command/method | Actual result | Date |
 |---|---|---|---|
-| Startup | | Not run (no code) | |
-| Tests | | Not run (no code) | |
-| Lint/type-check | | Not run (no code) | |
-| Build | | Not run (no code) | |
+| Backend install | `pip install -r backend\requirements-dev.txt` in a Python 3.13.7 venv | Installed; Django 5.2.20, DRF 3.18.3 and the other pins as listed | 2026-12-19 |
+| Backend tests | `scripts\with-test-db.ps1 { pytest }` (PostgreSQL 17 container) | **42 passed**, 0 failed (8 of them need a database; run alone with no database they fail as designed, 34 pass) | 2026-12-19 |
+| Backend lint | `ruff check .`, `ruff format --check .` | All checks passed; 26 files formatted | 2026-12-19 |
+| Backend types | `mypy .` (strict, django-stubs, DRF stubs) | No issues in 26 source files | 2026-12-19 |
+| Migrations | `makemigrations --check --dry-run` on the container | No changes detected; `0001_initial` applies cleanly (`migrate` on the container) | 2026-12-19 |
+| API contract | `spectacular --validate --fail-on-warn`; `npm run gen:api` | Valid, no warnings; `docs/openapi.yaml` and `schema.d.ts` regenerated unchanged | 2026-12-19 |
+| Frontend lint | `npm run lint`, `npm run format:check` | Both exit 0 | 2026-12-19 |
+| Frontend types | `npm run typecheck` (tsc, app and config) | Exit 0 | 2026-12-19 |
+| Frontend tests | `npm test` (Vitest 5.1.2, jsdom) | **5 passed**, 0 failed | 2026-12-19 |
+| Build | `npm run build` | Built; 17 modules, JS 219.59 kB (68.70 kB gzip) | 2026-12-19 |
+| Linters can fail | Deliberately bad probe files (removed afterwards) | ESLint `eqeqeq` error, `tsc` type error, ruff and mypy errors all reported | 2026-12-19 |
+| Startup (throwaway DB) | `manage.py migrate`, `runserver :8000` + `npm run dev :5173` | `/api/health/` 200 `{"status":"ok"}` direct and through the Vite proxy; page HTML served; ports closed afterwards | 2026-12-19 |
+| Database down | Real HTTP request, database URL pointing at a closed port | 503 `{"status":"unavailable"}` in about 2 s, no internal detail in the body | 2026-12-19 |
+| Deploy check | `check --deploy --settings=config.settings.prod` (throwaway env values) | 2 warnings: `SECURE_HSTS_SECONDS`, `SECURE_SSL_REDIRECT` (planned for M12 and M14) | 2026-12-19 |
+| Dependency audit | `npm audit` | 0 vulnerabilities. `pip-audit` not installed yet (M12) | 2026-12-19 |
+| Secrets and risky APIs | Pattern scan of files git would add; grep for `dangerouslySetInnerHTML`, web storage, raw SQL, `eval` | One match: a placeholder format comment in `.env.example`; no others | 2026-12-19 |
+| README commands | Every command in README.md re-run as written | All exit 0 | 2026-12-19 |
+| **Cloud database** | `manage.py migrate` against `DATABASE_URL` | **NOT RUN**: `.env` does not exist | |
+| **CI workflow** | GitHub Actions | **NOT RUN**: nothing pushed | |
+| **Fresh clone** | README on another machine | **NOT RUN** | |
 
 Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 3.10.11 and 3.13.7, Java 17, Rust 1.90, Docker 28.5.1, Git 2.51.0); remote repo had no branches (2026-12-19). Phase 3 revision checks (2026-12-19, nothing installed): `Start-Process` Docker Desktop, then `docker info` returned server version 28.5.1 after about 48 s (images 0; 13 older local volumes, about 1.08 GB, not mine, untouched); `npm view` shows Next 16.5.3, React 19.3.1, Express 5.3.0, Vite 8.4.4, `pg` 8.23.1, `zod` 4.6.7, `@node-rs/argon2` 2.2.2, `argon2` 0.45.3, `bcryptjs` 3.0.3, Vitest 5.1.2, TypeScript 7.1.2, ESLint 10.17.0, Prettier 3.10.3 (Next requires Node >= 20.9.0; installed Node is 24.11.0); outbound TCP 5432 and 443 to a public test host both reachable (`Test-NetConnection`, no data sent). Earlier Django-era check (superseded): Django 5.2.20 and 6.1.4, argon2-cffi 25.1.0. Phase 2 environment checks (2026-12-19): `npm ping` PONG 361 ms; Docker engine not running; dev ports free; 137 GB free; `sqlite3` present in both Pythons; `node:sqlite` present but experimental. Django-stack package check (2026-12-19, read-only, nothing installed): `djangorestframework` 3.18.3, `drf-spectacular` 0.30.0, `psycopg` 3.3.10, `pytest-django` 4.14.0, `mypy` 2.5.0, `django-stubs` 6.1.3, `fastapi` 0.168.3, `sqlalchemy` 2.1.10, `@tanstack/react-query` 5.108.9, `react-router` 8.5.5, `@playwright/test` 1.66.1, `openapi-typescript` 7.13.0, `@testing-library/react` 16.3.3, `@nestjs/core` 12.7.3; Maven and Gradle are not installed.
 
 ## Known limitations and risks
+- **M0 deviations from the plan (details in DEC-028):** TypeScript 5.9.3 and jsdom 29.1.1 instead of the newest majors; the Python environment is `$HOME\.venvs\reading-portal` instead of `%LOCALAPPDATA%`; `node_modules` is moved and linked by a script after each install; TanStack Query, React Router, Playwright, `pip-audit` and `bandit` are deferred to the milestones that need them; `MIGRATION_DATABASE_URL` was dropped; the statement timeout moves to M12.
+- `manage.py check --deploy` reports `SECURE_HSTS_SECONDS` and `SECURE_SSL_REDIRECT`: deliberately deferred to M12 and M14, because the right values depend on the chosen host.
+- The Docker volume count read 13 in an earlier note and 10 on 2026-12-19. All 10 predate today and none came from this project; I do not know why the count differs and my commands do not create or remove volumes.
+- Vitest and Playwright are not yet used for accessibility or keyboard checks; the single page has `main`, a heading and a `role="status"` message only.
 - Requirements are accepted but rest on assumptions A-01 to A-14 (accepted as defaults, not independently validated against the assessor's expectations). Revision R2 added FR-043, NFR-013 and AC-055 to AC-063 by my proposal, accepted with the stack approval.
 - The plan has no time estimates, only relative milestone sizes; the real effort is unknown until M0 and M1 are done.
 - Design limitations: the app depends on internet access and on a cloud free tier (cold starts, connection limits); no email verification or password reset (not requested); no account lockout beyond throttling; no monitoring or alerting service; categories are case-sensitive free text; a Completed book moved back shows its current page with a Completed badge; the Django development server is not a production server (M14 chooses a production server).

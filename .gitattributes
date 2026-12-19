@@ -1,0 +1,9 @@
+# Code uses LF on every platform so Prettier and Ruff checks agree on Windows and Linux.
+# The assessment kit documents are left as they are.
+backend/** text eol=lf
+frontend/** text eol=lf
+scripts/** text eol=lf
+docs/** text eol=lf
+.github/** text eol=lf
+.editorconfig text eol=lf
+.env.example text eol=lf

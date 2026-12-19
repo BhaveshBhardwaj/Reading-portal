@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: Online Reading Portal API
+  version: 0.1.0
+  description: JSON API for the Online Reading Portal.
+paths:
+  /api/health/:
+    get:
+      operationId: health_check
+      description: Reports whether the API can reach the database. Public, and reveals
+        nothing else.
+      tags:
+      - health
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+      required:
+      - status
+    StatusEnum:
+      enum:
+      - ok
+      - unavailable
+      type: string
+      description: |-
+        * `ok` - ok
+        * `unavailable` - unavailable
