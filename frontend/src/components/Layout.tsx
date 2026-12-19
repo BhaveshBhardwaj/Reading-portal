@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router";
 import { homePathFor } from "../api/auth";
 import { useAuth } from "../auth/AuthContext";
 import { ConnectionStatus } from "./ConnectionStatus";
+import { ThemeToggle } from "./ThemeToggle";
 
 const READER_LINKS = [
   ["/", "Home"],
@@ -40,9 +41,18 @@ export function Layout() {
   return (
     <>
       <header className="site-header">
-        <Link to={state.status === "authenticated" ? homePathFor(state.user.role) : "/login"}>
+        <Link
+          className="brand"
+          to={state.status === "authenticated" ? homePathFor(state.user.role) : "/login"}
+        >
+          <span className="brand-mark" aria-hidden="true">
+            📖
+          </span>
           Online Reading Portal
         </Link>
+        <div className="session">
+          <ThemeToggle />
+        </div>
         {state.status === "authenticated" ? (
           <div className="session">
             <span>

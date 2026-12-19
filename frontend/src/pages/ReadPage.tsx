@@ -39,6 +39,7 @@ function Reader({ book }: { book: OpenBook }) {
   const [marks, setMarks] = useState<Bookmark[]>([]);
   const [markError, setMarkError] = useState<ApiError | null>(null);
   const [jump, setJump] = useState("");
+  const [fontRem, setFontRem] = useState(1.15);
 
   // Page turns are saved one at a time and only the newest page is sent after a burst of
   // clicks, so a slow reply can never overwrite a later page (AC-030).
@@ -174,6 +175,33 @@ function Reader({ book }: { book: OpenBook }) {
     <article aria-labelledby="read-heading" className="reader">
       <h1 id="read-heading">{book.title}</h1>
       <p>{book.author}</p>
+      <progress
+        className="reading-bar"
+        max={book.page_count}
+        value={pageNo}
+        aria-label="Position in the book"
+      />
+      <div className="size-controls">
+        <span>Text size</span>
+        <button
+          type="button"
+          aria-label="Smaller text"
+          onClick={() => {
+            setFontRem((s) => Math.max(0.9, s - 0.1));
+          }}
+        >
+          A−
+        </button>
+        <button
+          type="button"
+          aria-label="Larger text"
+          onClick={() => {
+            setFontRem((s) => Math.min(2, s + 0.1));
+          }}
+        >
+          A+
+        </button>
+      </div>
       {book.chapters.length > 0 ? (
         <label>
           Chapter
@@ -201,7 +229,7 @@ function Reader({ book }: { book: OpenBook }) {
       ) : (
         <>
           {content.chapter_title !== "" ? <h2>{content.chapter_title}</h2> : null}
-          <div className="page-text" lang="en">
+          <div className="page-text" lang="en" style={{ fontSize: `${fontRem}rem` }}>
             {content.text}
           </div>
         </>

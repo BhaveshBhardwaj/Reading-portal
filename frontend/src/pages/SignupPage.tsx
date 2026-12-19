@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 
 import { ApiError } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { AuthShell } from "../components/AuthShell";
 import { FormField } from "../components/FormField";
 
 type FieldErrors = Readonly<Record<string, readonly string[]>>;
@@ -40,58 +41,60 @@ export function SignupPage() {
   }
 
   return (
-    <section aria-labelledby="signup-heading">
-      <h1 id="signup-heading">Create an account</h1>
-      <form onSubmit={(event) => void handleSubmit(event)}>
-        <FormField
-          label="Name"
-          autoComplete="name"
-          required
-          maxLength={100}
-          errors={fieldErrors.name}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-        />
-        <FormField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-          errors={fieldErrors.email}
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-          }}
-        />
-        <FormField
-          label="Password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={8}
-          maxLength={128}
-          hint="8 to 128 characters. Avoid common passwords."
-          errors={fieldErrors.password}
-          value={password}
-          onChange={(event) => {
-            setPassword(event.target.value);
-          }}
-        />
-        {formError !== null ? (
-          <p role="alert" className="form-error">
-            {formError}
-          </p>
-        ) : null}
-        <button type="submit" disabled={pending}>
-          {pending ? "Creating account…" : "Sign up"}
-        </button>
-      </form>
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
-    </section>
+    <AuthShell>
+      <section aria-labelledby="signup-heading">
+        <h1 id="signup-heading">Create an account</h1>
+        <form onSubmit={(event) => void handleSubmit(event)}>
+          <FormField
+            label="Name"
+            autoComplete="name"
+            required
+            maxLength={100}
+            errors={fieldErrors.name}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+            }}
+          />
+          <FormField
+            label="Email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            errors={fieldErrors.email}
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+            }}
+          />
+          <FormField
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            maxLength={128}
+            hint="8 to 128 characters. Avoid common passwords."
+            errors={fieldErrors.password}
+            value={password}
+            onChange={(event) => {
+              setPassword(event.target.value);
+            }}
+          />
+          {formError !== null ? (
+            <p role="alert" className="form-error">
+              {formError}
+            </p>
+          ) : null}
+          <button type="submit" disabled={pending}>
+            {pending ? "Creating account…" : "Sign up"}
+          </button>
+        </form>
+        <p>
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </section>
+    </AuthShell>
   );
 }

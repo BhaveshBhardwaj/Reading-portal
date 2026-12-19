@@ -13,7 +13,18 @@ export function ReaderHomePage() {
   const reading = useResource(loadReading);
   return (
     <section aria-labelledby="home-heading">
-      <h1 id="home-heading">Welcome, {name}</h1>
+      <div className="hero">
+        <h1 id="home-heading">Welcome back, {name}</h1>
+        <p>Your next chapter is waiting. Pick up where you stopped, or find something new.</p>
+        <div className="actions">
+          <Link className="button" to="/books">
+            Browse books
+          </Link>
+          <Link className="button" to="/dashboard">
+            My reading stats
+          </Link>
+        </div>
+      </div>
       <h2>Continue reading</h2>
       <Loaded resource={reading}>
         {(items) =>

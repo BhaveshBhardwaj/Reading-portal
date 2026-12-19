@@ -44,7 +44,7 @@ describe("signed out", () => {
     await user.click(screen.getByRole("button", { name: "Log in" }));
 
     expect(
-      await screen.findByRole("heading", { name: "Welcome, Rhea Reader" }),
+      await screen.findByRole("heading", { name: "Welcome back, Rhea Reader" }),
     ).toBeInTheDocument();
     const post = calls.find((call) => call.method === "POST");
     expect(post?.headers.get("X-CSRFToken")).toBe("test-token");
@@ -131,7 +131,7 @@ describe("signed in", () => {
 
     renderAt("/admin");
 
-    expect(await screen.findByRole("heading", { name: /Welcome, Rhea/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
   });
 
   it("sends an admin to the admin home and away from reader pages", async () => {
@@ -160,7 +160,7 @@ describe("signed in", () => {
 
     renderAt("/login");
 
-    expect(await screen.findByRole("heading", { name: /Welcome, Rhea/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
   });
 
   it("logs out and returns to the login form", async () => {
@@ -194,7 +194,7 @@ describe("signed in", () => {
     await user.click(await screen.findByRole("button", { name: "Log out" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not log you out");
-    expect(screen.getByRole("heading", { name: /Welcome, Rhea/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Welcome back, Rhea/ })).toBeInTheDocument();
   });
 
   it("treats a 401 from any call as the end of the session", async () => {
@@ -206,7 +206,7 @@ describe("signed in", () => {
       "GET /api/later/": ANONYMOUS,
     });
     renderAt("/");
-    await screen.findByRole("heading", { name: /Welcome, Rhea/ });
+    await screen.findByRole("heading", { name: /Welcome back, Rhea/ });
 
     await expect(apiRequest("/api/later/")).rejects.toMatchObject({ status: 401 });
 

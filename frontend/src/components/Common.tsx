@@ -6,11 +6,25 @@ import type { ApiError } from "../api/client";
 import { describeError } from "../hooks/useResource";
 import type { Resource } from "../hooks/useResource";
 
+/** A stable gradient per title, so books without a cover image still look distinct. */
+function coverGradient(title: string): string {
+  let hash = 0;
+  for (const char of title) {
+    hash = (hash * 31 + char.codePointAt(0)!) % 360;
+  }
+  return `linear-gradient(145deg, hsl(${hash} 75% 45%), hsl(${(hash + 70) % 360} 80% 30%))`;
+}
+
 export function Cover({ url, title }: { url: string; title: string }) {
   const [broken, setBroken] = useState(false);
   if (url === "" || broken) {
     return (
-      <div className="cover cover-placeholder" role="img" aria-label={`No cover for ${title}`}>
+      <div
+        className="cover cover-placeholder"
+        role="img"
+        aria-label={`No cover for ${title}`}
+        style={{ background: coverGradient(title) }}
+      >
         {title.slice(0, 1).toUpperCase()}
       </div>
     );

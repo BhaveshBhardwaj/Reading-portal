@@ -20,11 +20,17 @@ function PagesChart({ days }: { days: AdminDashboard["pages_per_day"] }) {
       aria-label="Pages read per day, last 7 days"
       className="chart"
     >
+      <defs>
+        <linearGradient id="bar-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ec4899" />
+          <stop offset="100%" stopColor="#8b5cf6" />
+        </linearGradient>
+      </defs>
       {days.map((d, i) => {
         const h = (d.pages / max) * H;
         return (
           <g key={d.date}>
-            <rect x={i * slot + 8} y={H - h + 16} width={slot - 16} height={h} fill="#1d4ed8" />
+            <rect x={i * slot + 8} y={H - h + 16} width={slot - 16} height={h} />
             <text x={i * slot + slot / 2} y={H - h + 10} textAnchor="middle" fontSize="12">
               {d.pages}
             </text>
@@ -49,7 +55,7 @@ function MostReadChart({ items }: { items: AdminDashboard["most_read"] }) {
         <li key={m.book_id}>
           <span>{m.title}</span>
           <svg viewBox="0 0 200 14" role="img" aria-label={`${m.readers} readers`} className="bar">
-            <rect width={(m.readers / max) * 200} height="14" fill="#14662f" />
+            <rect width={(m.readers / max) * 200} height="14" />
           </svg>
           <span>
             {m.readers} reader{m.readers === 1 ? "" : "s"}, {m.page_turns} page turns
