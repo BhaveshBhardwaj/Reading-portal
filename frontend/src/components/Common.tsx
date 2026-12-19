@@ -6,32 +6,47 @@ import type { ApiError } from "../api/client";
 import { describeError } from "../hooks/useResource";
 import type { Resource } from "../hooks/useResource";
 
-/** A stable gradient per title, so books without a cover image still look distinct. */
-function coverGradient(title: string): string {
+/** A stable, muted colour per title, so books without a cover image still look published. */
+function coverColour(title: string): string {
   let hash = 0;
   for (const char of title) {
-    hash = (hash * 31 + char.codePointAt(0)!) % 360;
+    hash = (hash * 31 + (char.codePointAt(0) ?? 0)) % 360;
   }
-  return `linear-gradient(145deg, hsl(${hash} 75% 45%), hsl(${(hash + 70) % 360} 80% 30%))`;
+  return `hsl(${hash} 38% 27%)`;
 }
 
-export function Cover({ url, title }: { url: string; title: string }) {
+export function Cover({
+  url,
+  title,
+  author,
+  large = false,
+}: {
+  url: string;
+  title: string;
+  author?: string;
+  large?: boolean;
+}) {
   const [broken, setBroken] = useState(false);
+  const size = large ? "cover cover-lg" : "cover";
   if (url === "" || broken) {
     return (
       <div
-        className="cover cover-placeholder"
+        className={size}
         role="img"
-        aria-label={`No cover for ${title}`}
-        style={{ background: coverGradient(title) }}
+        aria-label={author === undefined ? `Cover of ${title}` : `Cover of ${title} by ${author}`}
+        style={{ background: coverColour(title) }}
       >
-        {title.slice(0, 1).toUpperCase()}
+        <span>
+          <span className="cover-rule" />
+          <span className="cover-title">{title}</span>
+        </span>
+        {author === undefined ? null : <span className="cover-author">{author}</span>}
       </div>
     );
   }
   return (
     <img
-      className="cover"
+      className={size}
       src={url}
       alt={`Cover of ${title}`}
       loading="lazy"

@@ -11,7 +11,7 @@ const READER_LINKS = [
   ["/books", "Browse"],
   ["/library", "My library"],
   ["/bookmarks", "Bookmarks"],
-  ["/dashboard", "Dashboard"],
+  ["/dashboard", "My reading"],
 ] as const;
 const ADMIN_LINKS = [
   ["/admin", "Dashboard"],
@@ -24,6 +24,7 @@ export function Layout() {
   const navigate = useNavigate();
   const [leaving, setLeaving] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const signedIn = state.status === "authenticated";
 
   async function handleSignOut() {
     setLeaving(true);
@@ -39,51 +40,50 @@ export function Layout() {
   }
 
   return (
-    <>
-      <header className="site-header">
+    <div className={signedIn ? "shell" : "shell shell-public"}>
+      <aside className="sidebar">
         <Link
           className="brand"
           to={state.status === "authenticated" ? homePathFor(state.user.role) : "/login"}
         >
-          <span className="brand-mark" aria-hidden="true">
-            📖
-          </span>
-          Online Reading Portal
+          Reading Portal
+          <small>Read. Resume. Repeat.</small>
         </Link>
-        <div className="session">
-          <ThemeToggle />
-        </div>
         {state.status === "authenticated" ? (
-          <div className="session">
-            <span>
-              {state.user.name} ({state.user.role === "ADMIN" ? "Admin" : "Reader"})
-            </span>
+          <nav className="main-nav" aria-label="Main">
+            {(state.user.role === "ADMIN" ? ADMIN_LINKS : READER_LINKS).map(([to, label]) => (
+              <NavLink key={to} to={to} end={to === "/" || to === "/admin"}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        ) : null}
+        <div className="side-foot">
+          {state.status === "authenticated" ? (
+            <div className="who">
+              <strong>{state.user.name}</strong>
+              <span>{state.user.role === "ADMIN" ? "Admin" : "Reader"}</span>
+            </div>
+          ) : null}
+          <ThemeToggle />
+          {state.status === "authenticated" ? (
             <button type="button" onClick={() => void handleSignOut()} disabled={leaving}>
               Log out
             </button>
-          </div>
+          ) : null}
+          <ConnectionStatus />
+        </div>
+      </aside>
+      <div className="content">
+        {logoutError !== null ? (
+          <p role="alert" className="form-error banner">
+            {logoutError}
+          </p>
         ) : null}
-      </header>
-      {state.status === "authenticated" ? (
-        <nav className="main-nav" aria-label="Main">
-          {(state.user.role === "ADMIN" ? ADMIN_LINKS : READER_LINKS).map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/" || to === "/admin"}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-      ) : null}
-      {logoutError !== null ? (
-        <p role="alert" className="form-error banner">
-          {logoutError}
-        </p>
-      ) : null}
-      <main>
-        <Outlet />
-      </main>
-      <footer>
-        <ConnectionStatus />
-      </footer>
-    </>
+        <main>
+          <Outlet />
+        </main>
+      </div>
+    </div>
   );
 }

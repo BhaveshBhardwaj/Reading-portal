@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 
-/** A two-column layout for the sign-in pages: a pitch on one side, the form on the other. */
+/** Sign-in layout: a short pitch beside the form. */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth-shell">
       <aside className="auth-hero" aria-label="About the portal">
-        <h2>Read anywhere. Pick up exactly where you left off.</h2>
-        <ul>
-          <li>Your place is saved on the server after every page turn.</li>
-          <li>Continue on any device, after any logout.</li>
-          <li>Bookmarks, ratings and a progress bar for every book.</li>
-        </ul>
+        <h2>Your books, and your place in them, on every device.</h2>
+        <p>
+          The portal saves the page you are on every time you turn it. Log in anywhere and carry on
+          from the same sentence.
+        </p>
       </aside>
       <div className="auth-card">{children}</div>
     </div>

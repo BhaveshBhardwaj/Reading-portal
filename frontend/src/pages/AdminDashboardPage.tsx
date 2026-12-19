@@ -20,12 +20,6 @@ function PagesChart({ days }: { days: AdminDashboard["pages_per_day"] }) {
       aria-label="Pages read per day, last 7 days"
       className="chart"
     >
-      <defs>
-        <linearGradient id="bar-gradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#ec4899" />
-          <stop offset="100%" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
       {days.map((d, i) => {
         const h = (d.pages / max) * H;
         return (

@@ -49,7 +49,9 @@ export function CatalogPage() {
 
   return (
     <section aria-labelledby="catalog-heading">
-      <h1 id="catalog-heading">Browse books</h1>
+      <div className="page-head">
+        <h1 id="catalog-heading">Browse books</h1>
+      </div>
       <form className="toolbar" role="search" onSubmit={search}>
         <label>
           Search title or author
@@ -87,21 +89,24 @@ export function CatalogPage() {
             <p>No books match your search.</p>
           ) : (
             <>
-              <ul className="cards">
+              <ul className="cards shelf">
                 {result.results.map((book) => (
                   <li key={book.id} className="card">
-                    <Cover url={book.cover_url} title={book.title} />
+                    <Link to={`/books/${book.id}`} tabIndex={-1} aria-hidden="true">
+                      <Cover url={book.cover_url} title={book.title} author={book.author} />
+                    </Link>
                     <div>
                       <h2 className="card-title">
                         <Link to={`/books/${book.id}`}>{book.title}</Link>
                       </h2>
-                      <p>
-                        {book.author} · {book.category} · {book.page_count} pages
+                      <p className="meta">
+                        {book.author}, {book.category}
                       </p>
-                      <p>
+                      <p className="meta">
+                        {book.page_count} {book.page_count === 1 ? "page" : "pages"}.{" "}
                         {book.rating_avg === null
                           ? "No ratings yet"
-                          : `★ ${book.rating_avg.toFixed(1)} (${book.rating_count})`}
+                          : `Rated ${book.rating_avg.toFixed(1)} of 5 (${book.rating_count})`}
                       </p>
                       {book.in_library ? (
                         <span className="tag">In your library</span>

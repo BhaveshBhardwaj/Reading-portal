@@ -25,7 +25,9 @@ export function LibraryPage() {
 
   return (
     <section aria-labelledby="library-heading">
-      <h1 id="library-heading">My library</h1>
+      <div className="page-head">
+        <h1 id="library-heading">My library</h1>
+      </div>
       {error !== null ? <ErrorNote error={error} /> : null}
       <Loaded resource={library}>
         {(items) =>
@@ -37,7 +39,7 @@ export function LibraryPage() {
             <ul className="cards">
               {items.map((item) => (
                 <li key={item.book_id} className="card">
-                  <Cover url={item.cover_url} title={item.title} />
+                  <Cover url={item.cover_url} title={item.title} author={item.author} />
                   <div>
                     <h2 className="card-title">
                       <Link to={`/books/${item.book_id}`}>{item.title}</Link>

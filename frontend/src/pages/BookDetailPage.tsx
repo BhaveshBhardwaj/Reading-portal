@@ -34,7 +34,7 @@ export function BookDetailPage() {
       {(b) => (
         <article aria-labelledby="book-heading">
           <div className="card">
-            <Cover url={b.cover_url} title={b.title} />
+            <Cover url={b.cover_url} title={b.title} author={b.author} large />
             <div>
               <h1 id="book-heading">{b.title}</h1>
               <p>
