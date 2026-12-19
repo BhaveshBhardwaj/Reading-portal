@@ -7,6 +7,10 @@ Distinguish verified facts from assumptions.
 > by the user on 2026-12-19 ("Approve defaults"): requirements FR/NFR/BR, the
 > acceptance criteria and assumptions A-01 to A-12 stand as written. No
 > application code exists yet. No stack is chosen yet (Phase 3).
+> Phase 2 (feasibility and planning) is **APPROVED** by the user on 2026-12-19
+> ("Approve plan"): see "Feasibility assessment", "Task plan", "MVP",
+> "Definition of Done" and "Deferred" below. The user did not state elapsed
+> time, so the plan is sized against the full 180 minutes. Next: Phase 3 design.
 > Items tagged `[A-xx]` are accepted assumptions; `[Q-xx]` questions are
 > resolved in "Assumptions and open questions" below.
 
@@ -278,29 +282,107 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 | AI-generated code has defects | Medium | Medium | Review diffs, run tests, report only executed results (Rulebook section 14) |
 | Repo inside OneDrive: sync locks on `node_modules`, `.git`, SQLite files | Medium | Low to Medium | Keep dependencies out of the synced folder or exclude them from sync |
 | Demo breaks on stage | Low | High | Freeze features early (DEC-007); keep a recorded fallback |
+| Estimates are unmeasured; a 20% build overrun exceeds the 15-minute buffer | High | High | Checkpoints CP1 to CP4 and the cut ladder C1 to C5 (Phase 2 plan, DEC-014) |
+| Elapsed time for Phases 0 to 2 is unknown (not given at approval), so the real remaining budget is unknown | Medium | Medium | Plan is sized against the full 180 min; if the user later reports a large elapsed time, re-plan the buffer and apply the cut ladder early |
+| Docker engine is not running (checked 2026-12-19) | Certain today | Low with an embedded DB; Medium with a server DB | Phase 3 prefers an embedded database unless a server DB is justified; Docker Desktop would need starting first |
+| Node's built-in SQLite is flagged experimental | Low | Low | If Node is chosen, weigh a stable SQLite library against a new dependency in Phase 3 |
+| Seed data pulled into the MVP (FR-038) eats time | Medium | Low | Keep it lean (DEC-016); cut ladder C3 |
 
-## MVP (realistic for 3 hours)
-**Definition:** all Must requirements in thin form (plain, responsive UI; one chart plus a most-read list is acceptable; no Should or Could items) with acceptance criteria AC-001 to AC-053 either passing or explicitly reported as not tested.
+## Feasibility assessment (Phase 2, APPROVED 2026-12-19)
+| Area | Verdict | Basis |
+|---|---|---|
+| Technical | **High** | Standard CRUD, session auth and SQL aggregates. Nothing exotic. The hardest parts are: save-progress ordering (AC-030), a role guard on every route, and the dashboard queries. |
+| Operational | **High** for a local demo | One machine, no external services, configuration through environment variables, a seed script. Weak spots: cover images by URL need internet (placeholder fallback exists), and the project sits in OneDrive (sync locks on dependency folders and the database file). |
+| Schedule | **Tight / at risk** | Plan fits 180 minutes only with thin scope, an unmeasured set of estimates and a 15-minute buffer. A 20% build overrun (about +27 min, estimate) uses the buffer up and then some, so the cut ladder is expected to be needed. |
 
-**Slice order** (each slice leaves the app runnable). Times are my estimates, not measurements:
-| # | Slice | Covers | Est. min |
-|---|---|---|---:|
-| 0 | Plan, design and approval (Phases 2 and 3) | n/a | 15 |
-| 1 | Skeleton, DB schema, config, lint/test scripts | NFR-004, 010, 011 | 15 |
-| 2 | Auth, roles, seed Admin | FR-001 to 005 | 20 |
-| 3 | Books CRUD with pages | FR-006 to 009 | 20 |
-| 4 | Catalog, search, reader with Next/Previous, saved page, resume, auto status | FR-024 to 029 | 25 |
-| 5 | Library CRUD and Reader home "Continue Reading" | FR-014 to 017, 030 | 20 |
-| 6 | Reader dashboard | FR-031 to 033 | 10 |
-| 7 | Users CRUD (Admin) | FR-010 to 013 | 10 |
-| 8 | Bookmarks and ratings | FR-018 to 023 | 15 |
-| 9 | Admin dashboard and charts, activity log | FR-034 to 036 | 15 |
-| 10 | Seed/demo data | FR-038 | 10 |
-| 11 | QA, hardening, fixes (Phase 8) | AC list | 15 |
-| 12 | README, demo script (Phase 9) | NFR-011 | 5 |
-| | **Total** | | **195** |
+**Overall:** feasible with strict thin scope and the cut ladder below; not feasible with full polish.
 
-Honest reading: the bottom-up estimate is about **15 minutes over the 180-minute budget**. Slices 0 to 5 contain the headline feature (resume) and come first. The cut line if time runs short is in DEC-013.
+**Environment evidence (checked 2026-12-19, read-only):**
+- npm registry reachable (`npm ping`: PONG, 361 ms). Network for installs is not a blocker today.
+- Embedded SQL is available with no install: `sqlite3` in Python 3.10.11 (SQLite 3.40.1) and Python 3.13.7 (SQLite 3.50.4); Node 24.11.0 has `node:sqlite` but flags it **experimental** (prints a warning).
+- **Docker is installed but its engine is not running** (named-pipe connect failed). A server database through Docker would need Docker Desktop started first. No standalone `psql`/`mysql` exist.
+- Ports 3000, 3001, 4000, 5000, 5173, 8000, 8080 are free. 137 GB of disk is free. Chrome and Edge are installed.
+- Not verified: Python package index reachability, Docker Desktop start-up time, OneDrive sync behaviour under load.
+
+**Why the plan is smaller than the Phase 1 estimate (195 min to 180 min):** the seed Admin is folded into the auth task, CRUD screens share one pattern, automated tests cover the critical acceptance criteria only (DEC-015), and the UI is minimal. These are planning assumptions, not measurements.
+
+## Task plan (single stream, sequential)
+No parallel sessions are planned: the slices share the schema and many files, so coordination would cost more than it saves (DEC-014). Times are **estimates**. Each task includes writing its own tests and a smoke run of earlier slices.
+
+| ID | Task | Depends on | Requirements / AC | Completion criteria | Est. min | Cum. min |
+|---|---|---|---|---|---:|---:|
+| T00 | Phases 0 to 2: inspect, requirements, this plan | none | n/a | Done once Phase 2 is approved. Elapsed time not tracked (Q-06) | n/a | n/a |
+| T01 | Phase 3 design and approval: stack, schema/ERD, API list, routes, structure | T00 | DEC-002, DEC-003 | User approved the design; DEC-002/003 filled in | 8 | 8 |
+| T02 | Skeleton: structure, DB schema/migration, config and `.env.example`, run script, lint/test scripts, README stub | T01 | NFR-004, 010, 011 | App starts with the documented command; lint and test commands run; `.env` ignored; committed | 12 | 20 |
+| T03 | Auth and roles: sign-up, login, logout, hashing, sessions, role guard, seed Admin from config | T02 | FR-001 to 005; AC-001 to 008 | AC-001 to 008 executed; API tests for AC-002/003/004/006/007 pass | 15 | 35 |
+| T04 | Books CRUD (Admin) with page entry split by a marker | T03 | FR-006 to 009; AC-009 to 013 | AC-009 to 013 executed; a book survives a restart | 15 | 50 |
+| T05 | Catalog, search, category filter, pagination | T04 | FR-024, 025; AC-023 to 025 | AC-023 to 025 executed, including the injection-style inputs | 8 | 58 |
+| T06 | Reader core: open, Next/Previous, save page (serial saves), resume, clamp, auto status, auto-add, activity log | T05 | FR-026 to 029; BR-03, 04, 14; AC-026 to 035 | **CP1.** AC-027, 028, 029 (two browser profiles), 030, 032, 034 executed and passing | 18 | 76 |
+| T07 | Library CRUD: add, view, update status, remove with cascade | T06 | FR-014 to 017; AC-019 to 022 | AC-019 to 022 executed | 8 | 84 |
+| T08 | Reader home: Continue Reading | T07 | FR-030; AC-036 | 45 of 200 shows 22%; Resume works; empty state | 5 | 89 |
+| T09 | Reader dashboard: counts, total pages read, progress bars | T07 | FR-031 to 033; AC-042 to 044 | Numbers match hand-computed values on known data | 7 | 96 |
+| T10 | Users CRUD (Admin) with safeguards | T03 | FR-010 to 013; AC-014 to 018 | AC-014 to 018 executed; last-Admin and self-delete blocked | 8 | 104 |
+| T11 | Bookmarks CRUD | T06 | FR-018 to 021; AC-037 to 039 | AC-037 to 039 executed | 7 | 111 |
+| T12 | Ratings: give and change | T07 | FR-022, 023; AC-040, 041 | AC-040, 041 executed; invalid values rejected | 4 | 115 |
+| T13 | Admin dashboard: four counts, most-read, charts | T04, T06 | FR-034 to 036; AC-045 to 049 | AC-045 to 049 executed; boundary test at 6 and 8 days passes | 12 | 127 |
+| T14 | Demo seed: Admin, 2 to 3 Readers, 6 to 8 short books, 14 days of history | T13 | FR-038; AC-008 | One command resets and fills the database; dashboards and charts show data | 6 | 133 |
+| T15 | QA and hardening (Phase 8): AC sweep, route-by-route RBAC check, two-profile resume, secrets scan, 375 px check, fix Critical/High | T14 | AC-001 to 053; NFR-001 to 011 | Every AC marked Passed, Failed or Not tested with evidence; no open Critical/High defect | 20 | 153 |
+| T16 | README, demo script, one full rehearsal (Phase 9) | T15 | NFR-011; AC-053 | A fresh-clone dry run of the README works; the 2 to 3 minute demo runs end to end once | 12 | 165 |
+| T17 | Buffer for overruns | any | n/a | Unused buffer is not spent on new features | 15 | 180 |
+
+**Totals (estimates):** build T01 to T14 = 133 min; QA 20; documentation and demo 12; buffer 15. Reserved for testing, demo and buffer: 47 min (26%).
+
+**Critical path:** T01, T02, T03, T04, T05, T06, T07, T09 or T13, T14, T15, T16. T10, T11 and T12 are off the critical path and can be reordered or trimmed without blocking the rest.
+
+### Checkpoints and rules
+| Checkpoint | Planned minute | Check | If late |
+|---|---:|---|---|
+| CP1 after T06 | 76 | Headline feature works: log in, read, log out, log in elsewhere, resume | If actual is past 95, apply cut ladder C1 to C3 now |
+| CP2 after T12 | 115 | All Reader features work | If actual is past 135, apply C4 and C5 |
+| CP3 feature freeze after T14 | 133 | No new features after this (DEC-007) | Freeze at actual minute 150 at the latest |
+| CP4 after T15 | 153 | Critical/High defects fixed; ACs reported honestly | Skip all optional polish |
+
+After each task: update this file (status and evidence), run a smoke check of earlier slices, and commit with a meaningful message. Nothing is pushed unless the user asks.
+
+### Cut ladder (agreed order, savings are estimates)
+| Step | Cut | Saves (min) | Effect on requirements |
+|---|---|---:|---|
+| C1 | Show most-read as a table only; keep one chart (pages per day) | 4 | Weakens FR-036 slightly ("charts"); needs the user's awareness |
+| C2 | Minimal styling; only guarantee no horizontal scroll and labelled forms | 5 | AC-052 checked at 375 px only |
+| C3 | Shorter demo history (7 days) and fewer books | 3 | None |
+| C4 | Plain forms for Users CRUD, no list filtering | 3 | None |
+| C5 | Non-critical ACs checked manually only | 5 | Less automated coverage |
+Total about 20 min. Past C5, **ask the user** before simplifying any Must item.
+
+## MVP
+**Definition:** tasks T01 to T14 deliver every Must requirement (FR-001 to FR-037) in thin form, plus the lean demo seed (FR-038, see DEC-016), then T15 and T16 verify and package it. Basic NFR-008 only: no horizontal scroll, labelled forms, keyboard-usable buttons, progress bars with text values.
+
+**Included:** auth with two roles; Books, Users, Library, Bookmarks and Ratings CRUD; catalog and search; page-by-page reader with saved progress and resume; Continue Reading; Reader dashboard; Admin dashboard with counts, most-read and at least one activity chart; persistent database; lean seed.
+
+## Definition of Done
+**Per task:**
+1. Behaviour matches the named FR/AC IDs.
+2. Relevant tests or manual checks were actually run, with the real result recorded (Rulebook section 8).
+3. Lint and type-check (if configured) were run with no new errors.
+4. The app starts and earlier slices still work (smoke check).
+5. No secrets in code, logs or Git.
+6. This file is updated; AC status changed only with evidence.
+7. Committed with a meaningful message (not pushed unless asked).
+
+**Project (release candidate):**
+- The README commands work from a fresh clone (AC-053 dry run).
+- The critical acceptance criteria **pass** with executed evidence: AC-001, 003, 004, 006, 007, 020, 027, 028, 029, 030, 032, 034, 042, 043, 046, 050, 051.
+- Every other AC is marked Passed, Failed or Not tested. A code review alone is never counted as a test.
+- No open Critical or High defect; Medium and Low are listed.
+- The demo (login, Continue Reading, read, log out, resume from a second browser, Admin dashboard) ran end to end once.
+- Known limitations and untested areas are written down.
+
+## Deferred
+- Should: average rating display (FR-039), Admin list search/filter (FR-040), login rate limiting and strength hint, jump-to-page and keyboard arrows (FR-041), responsive and accessibility polish beyond the basics (FR-042).
+- Could: cover upload, chapters and table of contents, themes and font size, "read again", streaks, admin preview, file import.
+- Testing depth: automated tests for non-critical ACs; load or performance measurement beyond a single local check (NFR-006 is checked once, informally).
+- Operations: public hosting, TLS, CI pipeline, backups and restore drills (documented as limitations).
+- Out of scope list from Phase 1 is unchanged.
 
 ## Approved technical decisions
 Nothing is approved yet. All of these are decided in Phase 3.
@@ -324,8 +406,9 @@ Not available yet: no package manifest or code exists.
 
 ## Current status
 - Completed: Phase 0 inspection. Git repo initialized on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal`, `.gitignore` and the assessment kit committed (2 local commits, not pushed). Phase 1 requirements drafted.
-- In progress: nothing. Phase 1 accepted; waiting for the Phase 2 (feasibility and planning) prompt.
-- Not started: Phase 2 plan, design (Phase 3), setup, all implementation, tests, README.
+- In progress: nothing. Phase 2 plan approved; waiting for the Phase 3 (design) prompt.
+- Not started: design (Phase 3), setup, all implementation, tests, README.
+- Task status: T00 done (Phases 0 to 2). T01 to T17 not started. Actual minutes used so far: not measured.
 - Known bugs: none (no code).
 
 ## Verification evidence
@@ -336,11 +419,11 @@ Not available yet: no package manifest or code exists.
 | Lint/type-check | | Not run (no code) | |
 | Build | | Not run (no code) | |
 
-Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 3.10.11 and 3.13.7, Java 17, Rust 1.90, Docker 28.5.1, Git 2.51.0); remote repo had no branches (2026-12-19).
+Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 3.10.11 and 3.13.7, Java 17, Rust 1.90, Docker 28.5.1, Git 2.51.0); remote repo had no branches (2026-12-19). Phase 2 environment checks (2026-12-19): `npm ping` PONG 361 ms; Docker engine not running; dev ports free; 137 GB free; `sqlite3` present in both Pythons; `node:sqlite` present but experimental.
 
 ## Known limitations and risks
 - Requirements are accepted but rest on assumptions A-01 to A-12 (accepted as defaults, not independently validated against the assessor's expectations).
-- Time estimates are unverified; the plan is already about 15 minutes over budget.
+- Time estimates are unverified. The Phase 2 plan fits 180 minutes on paper (133 build, 20 QA, 12 docs and demo, 15 buffer) but only after trimming the Phase 1 estimate of 195 minutes; a 20% build overrun would exceed the buffer.
 - The "kit" files live in `ai_agent_assessment_kit/code/`, not `./code/` as the prompts say. This file is edited in place there.
 - The Git author email was set for this repo only; the global config still has a placeholder.
 

@@ -216,3 +216,69 @@ with the stated defaults (see PROJECT_CONTEXT.md). Q-07 (stack) is still open fo
 - Risks / downsides: Late slices (bookmarks, ratings, admin charts) have the least time buffer.
 - Validation / evidence: Slice completion recorded in PROJECT_CONTEXT after each slice.
 - Revisit if: Slices run faster or slower than the estimates; re-plan at Phase 2.
+
+## Phase 2 entries (Feasibility and planning) — APPROVED by the user on 2026-12-19 ("Approve plan")
+DEC-014 to DEC-016 stand as written. The user did not give elapsed time, so DEC-014's
+reserves and checkpoints are sized against the full 180 minutes.
+
+### DEC-014 — Schedule plan: single stream, explicit reserves, checkpoints
+- Date / SDLC phase: 2026-12-19, Planning
+- Requirement(s) affected: all; refines DEC-013
+- Problem: The Phase 1 estimate was 195 min against a 180-minute budget. The plan must reserve time for testing and the demo and still fit.
+- Constraints: 3 hours in total; one developer plus AI; slices share the schema and many files; elapsed time for Phases 0 to 2 is unknown.
+- Options considered:
+  1. One sequential stream with reserves: build 133, QA 20, README and demo 12, buffer 15 (all estimates), plus checkpoints CP1 to CP4 and cut ladder C1 to C5.
+  2. Run slices in parallel sessions or subagents.
+  3. Keep the 195-minute plan and hope to go faster.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (possible speed-up, but merge conflicts and schema coordination likely eat the gain).
+- Reason for choice: It fits the budget on paper, protects the headline feature first (CP1 at minute 76) and gives pre-agreed decisions when time runs short.
+- Opportunity cost: No parallel speed-up; polish and Should items are deferred; 26% of the budget (47 min) is held back from feature work.
+- Expected benefit: A working, tested, rehearsed demo instead of a larger half-finished one.
+- Risks / downsides: Estimates are unmeasured, and a 20% build overrun (about +27 min) already exceeds the buffer. The cut ladder is then expected to be used.
+- Validation / evidence: Actual minutes recorded at each checkpoint in PROJECT_CONTEXT.md.
+- Revisit if: CP1 is later than minute 95, or the user reports that much of the 3 hours is already spent.
+
+### DEC-015 — Testing depth under time pressure
+- Date / SDLC phase: 2026-12-19, Planning
+- Requirement(s) affected: all acceptance criteria; refines DEC-006
+- Problem: 53 acceptance criteria cannot all be automated in the available time.
+- Constraints: Rulebook: report only tests actually executed; a code review is not a test.
+- Options considered:
+  1. Automated API tests for the critical acceptance criteria (AC-001, 003, 004, 006, 007, 020, 027, 028, 030, 032, 034, 042, 043, 046), written inside each slice, plus a manual checklist for UI criteria in T15.
+  2. Automate everything.
+  3. Manual testing only.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (strongest evidence, too slow).
+- Reason for choice: Covers the highest-risk behaviour (authorization, resume, metrics) with repeatable tests at modest cost.
+- Opportunity cost: Lower regression protection for non-critical criteria; some criteria will be reported as "Not tested".
+- Expected benefit: Honest, evidence-backed status on what matters most.
+- Risks / downsides: UI-only defects may slip through.
+- Validation / evidence: Test command output recorded in PROJECT_CONTEXT.md; each AC is Passed, Failed or Not tested.
+- Revisit if: The first slices show that tests are cheaper than estimated, so more can be automated.
+
+### DEC-016 — Pull the lean demo seed (FR-038) into the MVP
+- Date / SDLC phase: 2026-12-19, Planning
+- Requirement(s) affected: FR-038, AC-008, AC-046, AC-049; changes a Phase 1 priority (Should becomes MVP)
+- Problem: Phase 1 listed demo data as Should, but the admin dashboard and its charts cannot be verified, and the demo is empty, without history. Boundary tests (AC-046) also need seeded events.
+- Constraints: About 6 minutes of budget (estimate).
+- Options considered:
+  1. Lean seed in the MVP: 1 Admin, 2 to 3 Readers, 6 to 8 short books, 14 days of history.
+  2. Leave it as Should and enter data by hand.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (saves about 6 min, makes verification and the demo slower and error-prone).
+- Reason for choice: Verification and demo depend on it.
+- Opportunity cost: About 6 minutes (estimate); trimmed first by cut ladder C3.
+- Expected benefit: Repeatable demo and testable dashboard metrics.
+- Risks / downsides: Seed text must be public-domain or self-written (A-12).
+- Validation / evidence: One command resets and fills the database; AC-046 and AC-049 executed.
+- Revisit if: Time is short; shorten the history and book count (C3).
+
+### Time-allocation log (estimates, not measurements)
+| Decision | Chosen work | Best alternative | Estimated effort | Opportunity cost | Reason |
+|---|---|---|---:|---|---|
+| Reserve QA | T15 QA and hardening | Two more features | 20 min | Features beyond the MVP | Reliability of core behaviour (DEC-006) |
+| Reserve demo | T16 README, script, rehearsal | Extra polish | 12 min | Visual polish | The demo is assessed |
+| Buffer | T17 unallocated | One more slice | 15 min | One thin slice (for example the second chart) | Estimates are unmeasured |
+| Lean seed | T14 | Manual data entry | 6 min | Time for the Admin dashboard | Needed to verify metrics and demo |
+| Cut ladder first | C1 second chart | Cut ratings or bookmarks | 4 min saved | Weaker FR-036 | Keeps every CRUD area intact
