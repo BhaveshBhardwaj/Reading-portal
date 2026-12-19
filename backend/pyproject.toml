@@ -24,4 +24,4 @@ DJANGO_SETTINGS_MODULE = "config.settings.test"
 pythonpath = ["."]
 python_files = ["test_*.py"]
 addopts = "-ra --strict-markers --strict-config"
-testpaths = ["config", "common", "accounts"]
+testpaths = ["config", "common", "accounts", "catalog", "reading", "engagement", "dashboard"]

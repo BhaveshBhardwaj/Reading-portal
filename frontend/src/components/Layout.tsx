@@ -1,9 +1,22 @@
 import { useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, Outlet, useNavigate } from "react-router";
 
 import { homePathFor } from "../api/auth";
 import { useAuth } from "../auth/AuthContext";
 import { ConnectionStatus } from "./ConnectionStatus";
+
+const READER_LINKS = [
+  ["/", "Home"],
+  ["/books", "Browse"],
+  ["/library", "My library"],
+  ["/bookmarks", "Bookmarks"],
+  ["/dashboard", "Dashboard"],
+] as const;
+const ADMIN_LINKS = [
+  ["/admin", "Dashboard"],
+  ["/admin/books", "Books"],
+  ["/admin/users", "Users"],
+] as const;
 
 export function Layout() {
   const { state, signOut } = useAuth();
@@ -41,6 +54,15 @@ export function Layout() {
           </div>
         ) : null}
       </header>
+      {state.status === "authenticated" ? (
+        <nav className="main-nav" aria-label="Main">
+          {(state.user.role === "ADMIN" ? ADMIN_LINKS : READER_LINKS).map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === "/" || to === "/admin"}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      ) : null}
       {logoutError !== null ? (
         <p role="alert" className="form-error banner">
           {logoutError}

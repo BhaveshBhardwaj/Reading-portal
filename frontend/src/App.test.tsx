@@ -33,6 +33,7 @@ describe("signed out", () => {
     const calls = mockApi({
       "GET /api/auth/me/": ANONYMOUS,
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/login/": () => json(200, READER),
     });
     const user = userEvent.setup();
@@ -54,6 +55,7 @@ describe("signed out", () => {
     mockApi({
       "GET /api/auth/me/": ANONYMOUS,
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/login/": () =>
         apiError(400, "invalid_credentials", "Email or password is incorrect."),
     });
@@ -84,6 +86,7 @@ describe("signed out", () => {
     mockApi({
       "GET /api/auth/me/": ANONYMOUS,
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/signup/": () =>
         apiError(400, "validation_error", "Check the highlighted fields.", {
           email: ["An account with this email already exists."],
@@ -106,6 +109,7 @@ describe("signed out", () => {
     mockApi({
       "GET /api/auth/me/": ANONYMOUS,
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/signup/": () => json(201, READER),
     });
     const user = userEvent.setup();
@@ -131,11 +135,24 @@ describe("signed in", () => {
   });
 
   it("sends an admin to the admin home and away from reader pages", async () => {
-    mockApi({ "GET /api/auth/me/": () => json(200, ADMIN), "GET /api/health/": HEALTH_OK });
+    mockApi({
+      "GET /api/auth/me/": () => json(200, ADMIN),
+      "GET /api/health/": HEALTH_OK,
+      "GET /api/dashboard/admin/": () =>
+        json(200, {
+          total_users: 1,
+          active_users_7d: 0,
+          total_books: 0,
+          books_being_read: 0,
+          most_read: [],
+          pages_per_day: [],
+        }),
+    });
 
     renderAt("/");
 
-    expect(await screen.findByRole("heading", { name: "Admin: Ada Admin" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Users" })).toBeInTheDocument();
   });
 
   it("does not show the login form to someone already signed in", async () => {
@@ -150,6 +167,7 @@ describe("signed in", () => {
     const calls = mockApi({
       "GET /api/auth/me/": () => json(200, READER),
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/logout/": () => json(204),
     });
     const user = userEvent.setup();
@@ -167,6 +185,7 @@ describe("signed in", () => {
     mockApi({
       "GET /api/auth/me/": () => json(200, READER),
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "POST /api/auth/logout/": () => apiError(500, "server_error", "Something went wrong."),
     });
     const user = userEvent.setup();
@@ -183,6 +202,7 @@ describe("signed in", () => {
     mockApi({
       "GET /api/auth/me/": () => json(200, READER),
       "GET /api/health/": HEALTH_OK,
+      "GET /api/library/?status=READING": () => json(200, []),
       "GET /api/later/": ANONYMOUS,
     });
     renderAt("/");

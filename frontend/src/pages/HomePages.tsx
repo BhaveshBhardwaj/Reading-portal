@@ -1,26 +1,49 @@
-import { useAuth } from "../auth/AuthContext";
+import { Link } from "react-router";
 
-function usePersonName(): string {
-  const { state } = useAuth();
-  return state.status === "authenticated" ? state.user.name : "";
-}
+import { listLibrary } from "../api/portal";
+import { useAuth } from "../auth/AuthContext";
+import { Cover, Loaded, ProgressBar } from "../components/Common";
+import { useResource } from "../hooks/useResource";
+
+const loadReading = (signal: AbortSignal) => listLibrary(signal, "READING");
 
 export function ReaderHomePage() {
-  const name = usePersonName();
+  const { state } = useAuth();
+  const name = state.status === "authenticated" ? state.user.name : "";
+  const reading = useResource(loadReading);
   return (
-    <section aria-labelledby="reader-home-heading">
-      <h1 id="reader-home-heading">Welcome, {name}</h1>
-      <p>Browsing, reading and your library arrive in the next milestones.</p>
-    </section>
-  );
-}
-
-export function AdminHomePage() {
-  const name = usePersonName();
-  return (
-    <section aria-labelledby="admin-home-heading">
-      <h1 id="admin-home-heading">Admin: {name}</h1>
-      <p>Book and user management and the usage dashboard arrive in the next milestones.</p>
+    <section aria-labelledby="home-heading">
+      <h1 id="home-heading">Welcome, {name}</h1>
+      <h2>Continue reading</h2>
+      <Loaded resource={reading}>
+        {(items) =>
+          items.length === 0 ? (
+            <p>
+              You are not reading anything yet. <Link to="/books">Browse books</Link> to start.
+            </p>
+          ) : (
+            <ul className="cards">
+              {items.map((item) => (
+                <li key={item.book_id} className="card">
+                  <Cover url={item.cover_url} title={item.title} />
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.author}</p>
+                    <ProgressBar
+                      percent={item.percent}
+                      page={item.last_page}
+                      pages={item.page_count}
+                    />
+                    <Link className="button" to={`/read/${item.book_id}`}>
+                      Resume
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Loaded>
     </section>
   );
 }
@@ -29,6 +52,9 @@ export function NotFoundPage() {
   return (
     <section aria-labelledby="not-found-heading">
       <h1 id="not-found-heading">Page not found</h1>
+      <p>
+        <Link to="/">Go home</Link>
+      </p>
     </section>
   );
 }

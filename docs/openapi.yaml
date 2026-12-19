@@ -4,6 +4,504 @@ info:
   version: 0.1.0
   description: JSON API for the Online Reading Portal.
 paths:
+  /api/admin/books/:
+    get:
+      operationId: admin_books_list
+      description: 'Admin: list and create books (FR-006, FR-007, FR-040).'
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Exact category.
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: At most 50.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Title or author contains this text.
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminBookListList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: admin_books_create
+      description: 'Admin: list and create books (FR-006, FR-007, FR-040).'
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookWrite'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBookDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/books/{book_id}/:
+    get:
+      operationId: admin_books_detail
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBookDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    put:
+      operationId: admin_books_replace
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookWrite'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminBookDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: admin_books_delete
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/users/:
+    get:
+      operationId: admin_users_list
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Name or email contains this text.
+      - in: query
+        name: role
+        schema:
+          type: string
+          enum:
+          - ADMIN
+          - READER
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUserList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: admin_users_create
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserWrite'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/admin/users/{user_id}/:
+    get:
+      operationId: admin_users_detail
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: admin_users_update
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserWrite'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: admin_users_delete
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/auth/csrf/:
     get:
       operationId: auth_csrf
@@ -110,6 +608,522 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/bookmarks/:
+    get:
+      operationId: bookmarks_list
+      parameters:
+      - in: query
+        name: book_id
+        schema:
+          type: integer
+        description: Only this book's bookmarks.
+      tags:
+      - bookmarks
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Bookmark'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: bookmarks_create
+      tags:
+      - bookmarks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookmarkCreate'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bookmark'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/bookmarks/{bookmark_id}/:
+    patch:
+      operationId: bookmarks_update
+      parameters:
+      - in: path
+        name: bookmark_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookmarks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBookmarkUpdate'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bookmark'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: bookmarks_delete
+      parameters:
+      - in: path
+        name: bookmark_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookmarks
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/:
+    get:
+      operationId: books_list
+      description: The catalog a Reader browses and searches (FR-024, FR-025).
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: Exact category.
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: At most 50.
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Title or author contains this text.
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookSummaryList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/{book_id}/:
+    get:
+      operationId: books_detail
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookDetail'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/{book_id}/open/:
+    post:
+      operationId: books_open
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenBook'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/{book_id}/pages/{number}/:
+    get:
+      operationId: books_page
+      description: One page of text. An out-of-range number is a 404 (AC-027).
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: number
+        schema:
+          type: integer
+        required: true
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderPage'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/{book_id}/rating/:
+    put:
+      operationId: books_rate
+      description: Give or change this Reader's rating (BR-10). One rating per Reader
+        and book.
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - books
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingInput'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingSummary'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/books/categories/:
+    get:
+      operationId: books_categories
+      tags:
+      - books
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/dashboard/admin/:
+    get:
+      operationId: dashboard_admin
+      tags:
+      - dashboard
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDashboard'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/dashboard/reader/:
+    get:
+      operationId: dashboard_reader
+      tags:
+      - dashboard
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReaderDashboard'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/health/:
     get:
       operationId: health_check
@@ -130,8 +1144,604 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/library/:
+    get:
+      operationId: library_list
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - COMPLETED
+          - PENDING
+          - READING
+      tags:
+      - library
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LibraryItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: library_add
+      tags:
+      - library
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddToLibrary'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/library/{book_id}/:
+    patch:
+      operationId: library_set_status
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - library
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStatus'
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryItem'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: library_remove
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - library
+      security:
+      - sessionAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/library/{book_id}/progress/:
+    put:
+      operationId: library_save_progress
+      parameters:
+      - in: path
+        name: book_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - library
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgressInput'
+        required: true
+      security:
+      - sessionAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Progress'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
 components:
   schemas:
+    AddToLibrary:
+      type: object
+      properties:
+        book_id:
+          type: integer
+          minimum: 1
+      required:
+      - book_id
+    AdminBookDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          readOnly: true
+        cover_url:
+          type: string
+          format: uri
+          readOnly: true
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - category
+      - cover_url
+      - id
+      - pages
+      - title
+      - updated_at
+    AdminBookList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          readOnly: true
+        cover_url:
+          type: string
+          format: uri
+          readOnly: true
+        page_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - category
+      - cover_url
+      - id
+      - page_count
+      - title
+      - updated_at
+    AdminDashboard:
+      type: object
+      properties:
+        total_users:
+          type: integer
+        active_users_7d:
+          type: integer
+        total_books:
+          type: integer
+        books_being_read:
+          type: integer
+        most_read:
+          type: array
+          items:
+            $ref: '#/components/schemas/MostRead'
+        pages_per_day:
+          type: array
+          items:
+            $ref: '#/components/schemas/DayPages'
+      required:
+      - active_users_7d
+      - books_being_read
+      - most_read
+      - pages_per_day
+      - total_books
+      - total_users
+    AdminUser:
+      type: object
+      description: What an Admin sees of an account. There is no password or hash
+        field at all (AC-015).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - name
+      - role
+    AdminUserWrite:
+      type: object
+      description: Create (all fields required) or update (any subset) an account.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+          minLength: 8
+      required:
+      - email
+      - name
+      - password
+      - role
+    BookDetail:
+      type: object
+      description: What the catalog shows for each book. The extra fields come from
+        ``with_stats``.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          readOnly: true
+        cover_url:
+          type: string
+          format: uri
+          readOnly: true
+        page_count:
+          type: integer
+          readOnly: true
+        rating_avg:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        rating_count:
+          type: integer
+          readOnly: true
+        in_library:
+          type: boolean
+          readOnly: true
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+        my_library:
+          allOf:
+          - $ref: '#/components/schemas/MyLibraryState'
+          nullable: true
+        my_rating:
+          type: integer
+          nullable: true
+      required:
+      - author
+      - category
+      - chapters
+      - cover_url
+      - id
+      - in_library
+      - my_library
+      - my_rating
+      - page_count
+      - rating_avg
+      - rating_count
+      - title
+    BookSummary:
+      type: object
+      description: What the catalog shows for each book. The extra fields come from
+        ``with_stats``.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        author:
+          type: string
+          readOnly: true
+        category:
+          type: string
+          readOnly: true
+        cover_url:
+          type: string
+          format: uri
+          readOnly: true
+        page_count:
+          type: integer
+          readOnly: true
+        rating_avg:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+        rating_count:
+          type: integer
+          readOnly: true
+        in_library:
+          type: boolean
+          readOnly: true
+      required:
+      - author
+      - category
+      - cover_url
+      - id
+      - in_library
+      - page_count
+      - rating_avg
+      - rating_count
+      - title
+    BookWrite:
+      type: object
+      description: Admin input for creating or replacing a book together with its
+        ordered pages.
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        author:
+          type: string
+          maxLength: 120
+        category:
+          type: string
+          maxLength: 60
+        cover_url:
+          type: string
+          maxLength: 500
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageInput'
+      required:
+      - author
+      - category
+      - pages
+      - title
+    Bookmark:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        book_id:
+          type: integer
+          readOnly: true
+        book_title:
+          type: string
+          readOnly: true
+        page:
+          type: integer
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - book_id
+      - book_title
+      - created_at
+      - id
+      - note
+      - page
+    BookmarkCreate:
+      type: object
+      properties:
+        book_id:
+          type: integer
+          minimum: 1
+        page:
+          type: integer
+          minimum: 1
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - book_id
+      - page
+    CategoryList:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: string
+      required:
+      - categories
+    Chapter:
+      type: object
+      properties:
+        title:
+          type: string
+        page:
+          type: integer
+      required:
+      - page
+      - title
+    DayPages:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        pages:
+          type: integer
+      required:
+      - date
+      - pages
     ErrorDetail:
       type: object
       properties:
@@ -160,9 +1770,62 @@ components:
       type: object
       properties:
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/HealthStatusEnum'
       required:
       - status
+    HealthStatusEnum:
+      enum:
+      - ok
+      - unavailable
+      type: string
+      description: |-
+        * `ok` - ok
+        * `unavailable` - unavailable
+    LibraryItem:
+      type: object
+      properties:
+        book_id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        cover_url:
+          type: string
+        page_count:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LibraryStatusEnum'
+        last_page:
+          type: integer
+        percent:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - author
+      - book_id
+      - category
+      - cover_url
+      - last_page
+      - page_count
+      - percent
+      - status
+      - title
+      - updated_at
+    LibraryStatusEnum:
+      enum:
+      - PENDING
+      - READING
+      - COMPLETED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `READING` - Reading
+        * `COMPLETED` - Completed
     Login:
       type: object
       properties:
@@ -176,6 +1839,273 @@ components:
       required:
       - email
       - password
+    MostRead:
+      type: object
+      properties:
+        book_id:
+          type: integer
+        title:
+          type: string
+        readers:
+          type: integer
+        page_turns:
+          type: integer
+      required:
+      - book_id
+      - page_turns
+      - readers
+      - title
+    MyLibraryState:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LibraryStatusEnum'
+        last_page:
+          type: integer
+        percent:
+          type: integer
+      required:
+      - last_page
+      - percent
+      - status
+    OpenBook:
+      type: object
+      properties:
+        book_id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        page_count:
+          type: integer
+        last_page:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LibraryStatusEnum'
+        percent:
+          type: integer
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chapter'
+        bookmarked_pages:
+          type: array
+          items:
+            type: integer
+      required:
+      - author
+      - book_id
+      - bookmarked_pages
+      - chapters
+      - last_page
+      - page_count
+      - percent
+      - status
+      - title
+    Page:
+      type: object
+      properties:
+        number:
+          type: integer
+          readOnly: true
+        chapter_title:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+      required:
+      - chapter_title
+      - number
+      - text
+    PageInput:
+      type: object
+      properties:
+        chapter_title:
+          type: string
+          maxLength: 120
+        text:
+          type: string
+          maxLength: 10000
+      required:
+      - text
+    PaginatedAdminBookListList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminBookList'
+      required:
+      - count
+      - page
+      - page_size
+      - results
+      - total_pages
+    PaginatedAdminUserList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+      required:
+      - count
+      - page
+      - page_size
+      - results
+      - total_pages
+    PaginatedBookSummaryList:
+      type: object
+      properties:
+        count:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total_pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookSummary'
+      required:
+      - count
+      - page
+      - page_size
+      - results
+      - total_pages
+    PatchedAdminUserWrite:
+      type: object
+      description: Create (all fields required) or update (any subset) an account.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        password:
+          type: string
+          writeOnly: true
+          maxLength: 128
+          minLength: 8
+    PatchedBookmarkUpdate:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 500
+    PatchedStatus:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LibraryStatusEnum'
+    Progress:
+      type: object
+      properties:
+        last_page:
+          type: integer
+        page_count:
+          type: integer
+        status:
+          $ref: '#/components/schemas/LibraryStatusEnum'
+        percent:
+          type: integer
+      required:
+      - last_page
+      - page_count
+      - percent
+      - status
+    ProgressInput:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+      required:
+      - page
+    RatingInput:
+      type: object
+      properties:
+        value:
+          type: integer
+          maximum: 5
+          minimum: 1
+      required:
+      - value
+    RatingSummary:
+      type: object
+      properties:
+        my_rating:
+          type: integer
+        rating_avg:
+          type: number
+          format: double
+        rating_count:
+          type: integer
+      required:
+      - my_rating
+      - rating_avg
+      - rating_count
+    ReaderDashboard:
+      type: object
+      properties:
+        completed:
+          type: integer
+        in_progress:
+          type: integer
+        pending:
+          type: integer
+        total_pages_read:
+          type: integer
+        books:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryItem'
+      required:
+      - books
+      - completed
+      - in_progress
+      - pending
+      - total_pages_read
+    ReaderPage:
+      type: object
+      properties:
+        number:
+          type: integer
+        page_count:
+          type: integer
+        chapter_title:
+          type: string
+        text:
+          type: string
+      required:
+      - chapter_title
+      - number
+      - page_count
+      - text
     RoleEnum:
       enum:
       - ADMIN
@@ -205,14 +2135,6 @@ components:
       - email
       - name
       - password
-    StatusEnum:
-      enum:
-      - ok
-      - unavailable
-      type: string
-      description: |-
-        * `ok` - ok
-        * `unavailable` - unavailable
     User:
       type: object
       properties:

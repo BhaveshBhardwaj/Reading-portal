@@ -127,3 +127,13 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
   }
   return body;
 }
+
+/**
+ * Like `apiRequest`, for responses whose shape the OpenAPI contract guarantees. The type comes
+ * from the generated schema, and the backend's contract tests keep the two in step; the sign-in
+ * calls in `auth.ts` still check their data at run time because a wrong answer there is a
+ * security matter.
+ */
+export async function apiJson<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return (await apiRequest(path, options)) as T;
+}

@@ -21,6 +21,10 @@ INSTALLED_APPS = [
     "rest_framework",
     "drf_spectacular",
     "accounts",
+    "catalog",
+    "reading",
+    "engagement",
+    "dashboard",
     "common",
 ]
 
@@ -82,6 +86,10 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": "/api",
+    "ENUM_NAME_OVERRIDES": {
+        "LibraryStatusEnum": "reading.models.LibraryEntry.Status",
+        "RoleEnum": "accounts.models.User.Role",
+    },
 }
 
 # Logs go to the console only (NFR-012: no log files), one JSON object per line.

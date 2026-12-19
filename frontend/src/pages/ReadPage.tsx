@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams, useSearchParams } from "react-router";
+
+import { ApiError } from "../api/client";
+import {
+  addBookmark,
+  deleteBookmark,
+  getPage,
+  listBookmarks,
+  openBook,
+  saveProgress,
+} from "../api/portal";
+import type { Bookmark, OpenBook, ReaderPage } from "../api/portal";
+import { ErrorNote, Loaded } from "../components/Common";
+import { useResource } from "../hooks/useResource";
+
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+/** The book is opened once (that is what adds it to the library and returns the saved page). */
+export function ReadPage() {
+  const id = Number(useParams().id);
+  const open = useResource(useCallback(() => openBook(id), [id]));
+  return (
+    <Loaded resource={open} notFound="This book is no longer available.">
+      {(book) => <Reader key={id} book={book} />}
+    </Loaded>
+  );
+}
+
+function Reader({ book }: { book: OpenBook }) {
+  const [params] = useSearchParams();
+  const wanted = Number(params.get("page"));
+  const start =
+    Number.isInteger(wanted) && wanted >= 1 && wanted <= book.page_count ? wanted : book.last_page;
+  const [pageNo, setPageNo] = useState(start);
+  const [content, setContent] = useState<ReaderPage | null>(null);
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
+  const [save, setSave] = useState<SaveState>("idle");
+  const [marks, setMarks] = useState<Bookmark[]>([]);
+  const [markError, setMarkError] = useState<ApiError | null>(null);
+  const [jump, setJump] = useState("");
+
+  // Page turns are saved one at a time and only the newest page is sent after a burst of
+  // clicks, so a slow reply can never overwrite a later page (AC-030).
+  const queued = useRef<number | null>(null);
+  const running = useRef(false);
+  const flush = useCallback(async () => {
+    if (running.current) {
+      return;
+    }
+    running.current = true;
+    try {
+      while (queued.current !== null) {
+        const next = queued.current;
+        queued.current = null;
+        setSave("saving");
+        try {
+          await saveProgress(book.book_id, next);
+          setSave(queued.current === null ? "saved" : "saving");
+        } catch (caught) {
+          queued.current = null;
+          setSave("error");
+          if (caught instanceof ApiError && caught.status === 404) {
+            setLoadError(caught);
+          }
+        }
+      }
+    } finally {
+      running.current = false;
+    }
+  }, [book.book_id]);
+
+  const goTo = useCallback(
+    (next: number) => {
+      if (next < 1 || next > book.page_count) {
+        return;
+      }
+      setPageNo(next);
+      queued.current = next;
+      void flush();
+    },
+    [book.page_count, flush],
+  );
+
+  // A chapter link opens the book on a specific page: save that as the new place once.
+  useEffect(() => {
+    if (start !== book.last_page) {
+      queued.current = start;
+      void flush();
+    }
+  }, [start, book.last_page, flush]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getPage(book.book_id, pageNo, controller.signal)
+      .then((result) => {
+        setContent(result);
+        setLoadError(null);
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) {
+          setLoadError(
+            caught instanceof ApiError
+              ? caught
+              : new ApiError(0, "error", "Could not load the page."),
+          );
+        }
+      });
+    return () => {
+      controller.abort();
+    };
+  }, [book.book_id, pageNo]);
+
+  useEffect(() => {
+    void listBookmarks(undefined, book.book_id)
+      .then(setMarks)
+      .catch(() => undefined);
+  }, [book.book_id]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
+      ) {
+        return;
+      }
+      if (event.key === "ArrowRight") {
+        goTo(pageNo + 1);
+      } else if (event.key === "ArrowLeft") {
+        goTo(pageNo - 1);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [goTo, pageNo]);
+
+  const current = marks.find((m) => m.page === pageNo);
+  async function toggleBookmark() {
+    setMarkError(null);
+    try {
+      if (current !== undefined) {
+        await deleteBookmark(current.id);
+        setMarks(marks.filter((m) => m.id !== current.id));
+      } else {
+        const created = await addBookmark(book.book_id, pageNo, "");
+        setMarks([...marks, created]);
+      }
+    } catch (caught) {
+      setMarkError(caught instanceof ApiError ? caught : null);
+    }
+  }
+
+  function submitJump(event: React.FormEvent) {
+    event.preventDefault();
+    const n = Number(jump);
+    if (Number.isInteger(n) && n >= 1 && n <= book.page_count) {
+      goTo(n);
+      setJump("");
+    }
+  }
+
+  const saveText: Record<SaveState, string> = {
+    idle: "",
+    saving: "Saving your place…",
+    saved: "Your place is saved.",
+    error: "Could not save your place. Check your connection.",
+  };
+
+  return (
+    <article aria-labelledby="read-heading" className="reader">
+      <h1 id="read-heading">{book.title}</h1>
+      <p>{book.author}</p>
+      {book.chapters.length > 0 ? (
+        <label>
+          Chapter
+          <select
+            value=""
+            onChange={(event) => {
+              if (event.target.value !== "") {
+                goTo(Number(event.target.value));
+              }
+            }}
+          >
+            <option value="">Go to a chapter…</option>
+            {book.chapters.map((c) => (
+              <option key={c.page} value={c.page}>
+                {c.title} (page {c.page})
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      {loadError !== null ? (
+        <ErrorNote error={loadError} notFound="This book is no longer available." />
+      ) : content === null ? (
+        <p role="status">Loading…</p>
+      ) : (
+        <>
+          {content.chapter_title !== "" ? <h2>{content.chapter_title}</h2> : null}
+          <div className="page-text" lang="en">
+            {content.text}
+          </div>
+        </>
+      )}
+      <nav className="reader-nav" aria-label="Page navigation">
+        <button
+          type="button"
+          disabled={pageNo <= 1}
+          onClick={() => {
+            goTo(pageNo - 1);
+          }}
+        >
+          Previous
+        </button>
+        <span aria-live="polite">
+          Page {pageNo} of {book.page_count}
+        </span>
+        <button
+          type="button"
+          disabled={pageNo >= book.page_count}
+          onClick={() => {
+            goTo(pageNo + 1);
+          }}
+        >
+          Next
+        </button>
+      </nav>
+      <form className="toolbar" onSubmit={submitJump}>
+        <label>
+          Go to page
+          <input
+            type="number"
+            min={1}
+            max={book.page_count}
+            value={jump}
+            onChange={(event) => {
+              setJump(event.target.value);
+            }}
+          />
+        </label>
+        <button type="submit">Go</button>
+        <button
+          type="button"
+          aria-pressed={current !== undefined}
+          onClick={() => void toggleBookmark()}
+        >
+          {current !== undefined ? "Remove bookmark" : "Bookmark this page"}
+        </button>
+      </form>
+      {markError !== null ? <ErrorNote error={markError} /> : null}
+      <p
+        role={save === "error" ? "alert" : "status"}
+        className={save === "error" ? "form-error" : "hint"}
+      >
+        {saveText[save]}
+        {save === "error" ? (
+          <>
+            {" "}
+            <button
+              type="button"
+              onClick={() => {
+                goTo(pageNo);
+              }}
+            >
+              Retry
+            </button>
+          </>
+        ) : null}
+      </p>
+    </article>
+  );
+}
