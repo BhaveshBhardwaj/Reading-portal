@@ -10,7 +10,15 @@ Distinguish verified facts from assumptions.
 > Phase 2 (feasibility and planning) is **APPROVED** by the user on 2026-12-19
 > ("Approve plan"): see "Feasibility assessment", "Task plan", "MVP",
 > "Definition of Done" and "Deferred" below. The user did not state elapsed
-> time, so the plan is sized against the full 180 minutes. Next: Phase 3 design.
+> time, so the plan is sized against the full 180 minutes.
+> Phase 3 (design) is **APPROVED** by the user on 2026-12-19 ("Approve, option A").
+> The user had rejected my first (Django, SQLite) design and asked for PostgreSQL
+> in the cloud, no local storage, the Docker engine running, and Express or
+> Next.js with React and a JSON API. The approved design is "Design (Phase 3,
+> REVISED)", including the eight items in its section 11. **Schedule option A
+> was chosen: the budget is extended to about 230 minutes** (Revision R1, DEC-020).
+> Next: Phase 4 (project skeleton), which is blocked until the user provides a
+> cloud PostgreSQL `DATABASE_URL`.
 > Items tagged `[A-xx]` are accepted assumptions; `[Q-xx]` questions are
 > resolved in "Assumptions and open questions" below.
 
@@ -19,7 +27,7 @@ Distinguish verified facts from assumptions.
 - Problem statement: Simple reading sites forget where the reader stopped, so the reader has to find the page again each time. Build a web portal where users read books online page by page, with progress remembered on the server.
 - Target users: **Reader** (browses, reads, tracks own progress) and **Admin** (manages books and users, watches portal usage).
 - Main user outcome: A Reader opens a book and lands on the page they left, even after logout or on another device.
-- Time budget: 3 hours in total (from the assignment). AI tools are allowed.
+- Time budget: the assignment says 3 hours; on 2026-12-19 the user approved extending it to about 230 minutes (schedule option A, DEC-020) because of the chosen stack. AI tools are allowed.
 
 ### Users and goals
 | User | Goals |
@@ -112,6 +120,7 @@ Payments, DRM, PDF/EPUB rendering, email verification, password-reset email, soc
 - NFR-009 Compatibility: runs locally on Windows 11 with documented commands; latest Chrome/Edge.
 - NFR-010 Data integrity: foreign keys, unique constraints and cascades enforced by the database; versioned schema or migration script.
 - NFR-011 Maintainability: lint, type-check (if applicable), tests and README commands that actually work (Rulebook sections 5, 8, 13).
+- NFR-012 (added from the user's Phase 3 message, 2026-12-19) No persistent local data store: the database is in the cloud; no database file, Docker volume, uploaded file, log file or browser storage holds application data. The browser keeps only an HttpOnly session cookie. Any local test database is ephemeral. The exact reading of "no local storage" is confirmed in the design approval (section 11).
 
 ## Business rules
 - BR-01 Roles are Admin and Reader. Public sign-up always creates a Reader; any `role` field in the request is ignored or rejected.
@@ -243,6 +252,7 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 | AC-051 | NFR-001, NFR-004 | The DB holds only password hashes; `.env` is not tracked by Git; a scan of the repo finds no secrets | DB check + `git ls-files` + grep | Not tested |
 | AC-052 | NFR-008 | Reading, library and dashboard are usable at 375 px and 1280 px wide without horizontal scroll | Manual | Not tested |
 | AC-053 | NFR-011 | From a fresh clone, the README commands install, start, test and build the app | Manual dry run | Not tested |
+| AC-054 | NFR-012 | No database file, Docker volume or log file is created by running the app; the source has no `localStorage`, `sessionStorage` or file-write calls for application data; data written before a restart is still in the cloud database afterwards | Repo grep + file listing before and after a run + restart check | Not tested |
 
 ## Assumptions and open questions
 **Assumptions** (accepted by the user on 2026-12-19; changing one later needs a note in DECISION_LOG.md):
@@ -256,8 +266,9 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 - A-08 A bookmark is (book, page, optional note); the note is the only updatable part.
 - A-09 Removing a book from a library also removes that Reader's progress, bookmarks and rating for it, after confirmation.
 - A-10 Validation limits and the password minimum of 8 are my proposals; the assignment does not specify them.
-- A-11 The demo runs locally; a public deployment is not required.
+- A-11 The app runs locally for the demo; the database is in the cloud, so the demo needs internet. Hosting the app itself in the cloud is not required (changed by the user's Phase 3 message; was "everything runs locally").
 - A-12 Demo books use public-domain or self-written text so there is no copyright issue.
+- A-13 (approved with the Phase 3 design, 2026-12-19) Day buckets for charts use the `Asia/Kolkata` time zone; timestamps are stored in UTC.
 
 **Questions and resolutions** (the user answered "Approve defaults", so each default below is the accepted answer):
 - Q-01 Login identifier: **email** (RESOLVED, default).
@@ -266,29 +277,43 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 - Q-04 Admins do not read books; no preview in the MVP (RESOLVED, default).
 - Q-05 "Active user" and "most-read" use the BR-07 and BR-08 definitions (RESOLVED, default).
 - Q-06 The 3-hour budget includes planning and design phases, as the estimate assumes (RESOLVED, default). The user has not told me when the clock started, so remaining time is not tracked here.
-- Q-07 Stack and database preference: **still open**. The "defaults" answer gave no stack, so it is decided in Phase 3 and needs the user's approval there.
+- Q-07 Stack and database preference: **answered by the user in Phase 3** (2026-12-19): no Django; Express or Next.js with React and a JSON API; PostgreSQL in the cloud; no local storage; run the Docker engine. I proposed Next.js (design section 1).
+- Q-08 Cloud provider: **Neon approved as the proposal** (2026-12-19). **Still open and blocking:** the user has not yet created the account or given me a way to use it; the user must put `DATABASE_URL` in a git-ignored `.env` themselves. I will not create the account or handle the credential.
+- Q-09 Docker's role: **RESOLVED** (approved 2026-12-19): an ephemeral, volume-less PostgreSQL for automated tests only. Image download to be confirmed at T02.
+- Q-10 Meaning of "no local storage" (NFR-012): **RESOLVED** (approved 2026-12-19) as proposed in design section 1.
+- Q-11 Schedule: **RESOLVED**: option A, budget about 230 minutes (Revision R1, DEC-020).
+- Q-12 OneDrive: **RESOLVED with the proposed default** (approved 2026-12-19): junctions for `node_modules` and `.next` pointing outside OneDrive, verified in T02; if junctions fail, I will ask before moving the repo.
 
-**Dependencies:** a runtime and database engine on this machine (Node 24, Python 3.10/3.13, Java 17, Rust and Docker are installed; no standalone DB servers); a modern browser; the GitHub repo for hosting code; no external services needed.
+**Dependencies:** Node 24 and npm on this machine (installed); a cloud PostgreSQL database and account that **the user** creates (not yet provided); the Docker engine for the ephemeral test database (running since 2026-12-19, image download to be approved at T02); internet access during development and the demo; a modern browser; the GitHub repo for hosting code.
 
 ## Risks
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| 3-hour budget too tight for all 9 areas | High | High | Thin vertical slices; shared CRUD patterns; a stated cut line (DEC-013) |
+| Budget too tight for all 9 areas | High | High | Thin vertical slices; shared CRUD patterns; a stated cut line (DEC-013); budget extended to about 230 min (option A, DEC-020) |
 | Resume/page-save race gives wrong page | Medium | High | Serial saves from the client; server stores the latest request; test AC-030 |
 | Authorization gaps (Reader sees admin or other users' data) | Medium | High | Central role check; route-by-route test (AC-006, AC-020) |
 | Dashboards disagree with the assessor's definitions | Medium | Medium | Definitions written down here; ask in Q-05; show the definition in the UI |
 | Empty charts in the demo | High | Medium | Seed 2 weeks of reading history (FR-038) |
 | Scope creep (upload, EPUB, chapters, themes) | Medium | Medium | Out-of-scope list and DEC-001 |
 | AI-generated code has defects | Medium | Medium | Review diffs, run tests, report only executed results (Rulebook section 14) |
-| Repo inside OneDrive: sync locks on `node_modules`, `.git`, SQLite files | Medium | Low to Medium | Keep dependencies out of the synced folder or exclude them from sync |
+| Repo inside OneDrive: `node_modules` and `.next` are huge and would sync constantly; file locks | High | Medium | Junctions pointing outside OneDrive, or move the repo (Q-12); verify in T02 |
 | Demo breaks on stage | Low | High | Freeze features early (DEC-007); keep a recorded fallback |
 | Estimates are unmeasured; a 20% build overrun exceeds the 15-minute buffer | High | High | Checkpoints CP1 to CP4 and the cut ladder C1 to C5 (Phase 2 plan, DEC-014) |
 | Elapsed time for Phases 0 to 2 is unknown (not given at approval), so the real remaining budget is unknown | Medium | Medium | Plan is sized against the full 180 min; if the user later reports a large elapsed time, re-plan the buffer and apply the cut ladder early |
-| Docker engine is not running (checked 2026-12-19) | Certain today | Low with an embedded DB; Medium with a server DB | Phase 3 prefers an embedded database unless a server DB is justified; Docker Desktop would need starting first |
-| Node's built-in SQLite is flagged experimental | Low | Low | If Node is chosen, weigh a stable SQLite library against a new dependency in Phase 3 |
+| Docker engine was not running (resolved: started 2026-12-19, engine 28.5.1) | Low now | Low | Used only for the ephemeral test database; Docker Desktop must be running when tests run |
+| The user has not yet created the cloud database or provided `DATABASE_URL`; T02 and all later tasks are blocked until then | High | High | Ask at approval; the user adds the value to a git-ignored `.env` themselves |
+| Cloud free-tier database sleeps when idle (cold start of several seconds) or hits connection and storage limits | Medium | High (demo) | Warm-up request before the demo; 10 s connection timeout and one retry; small pool; provider limits checked in T02 |
+| Network latency to the cloud region slows page turns (NFR-006 target 500 ms) | Medium | Medium | Choose the nearest region; few queries per request; measure once in QA |
+| No internet during the demo means no app data | Low | High | Offline fallback: seed an ephemeral local Docker PostgreSQL for the demo only (contradicts NFR-012 if used, so only as a declared fallback) |
+| Newer package majors than I know (Next 16.5.3, React 19.3.1, TypeScript 7.1.2, ESLint 10.17.0, Vitest 5.1.2) cause surprises | Medium | Medium | Pin exact versions; verify in T02; fall back to the previous major |
+| Pulling the PostgreSQL Docker image is a download that needs your approval | Low | Low | Ask at T02 |
 | Seed data pulled into the MVP (FR-038) eats time | Medium | Low | Keep it lean (DEC-016); cut ladder C3 |
 
 ## Feasibility assessment (Phase 2, APPROVED 2026-12-19)
+> **Superseded in part by Revision R1 (below; approved with option A).** The schedule verdict
+> below was reached for the SQLite/Django-era plan. With Next.js, React, a JSON API
+> and a cloud PostgreSQL, the plan is about 49 minutes over budget.
+
 | Area | Verdict | Basis |
 |---|---|---|
 | Technical | **High** | Standard CRUD, session auth and SQL aggregates. Nothing exotic. The hardest parts are: save-progress ordering (AC-030), a role guard on every route, and the dashboard queries. |
@@ -307,6 +332,11 @@ Status stays "Not tested" until a command was run and its result seen (Rulebook 
 **Why the plan is smaller than the Phase 1 estimate (195 min to 180 min):** the seed Admin is folded into the auth task, CRUD screens share one pattern, automated tests cover the critical acceptance criteria only (DEC-015), and the UI is minimal. These are planning assumptions, not measurements.
 
 ## Task plan (single stream, sequential)
+> The estimates in this table were approved on 2026-12-19 for the earlier stack.
+> **Revision R1 gives the current estimates** (build 182 min, total 229 min) and was approved (option A) on 2026-12-19.
+> Task scope, dependencies and completion criteria below still apply, except that
+> T02 to T14 now mean the Next.js, React, JSON API and PostgreSQL versions.
+
 No parallel sessions are planned: the slices share the schema and many files, so coordination would cost more than it saves (DEC-014). Times are **estimates**. Each task includes writing its own tests and a smoke run of earlier slices.
 
 | ID | Task | Depends on | Requirements / AC | Completion criteria | Est. min | Cum. min |
@@ -384,31 +414,284 @@ Total about 20 min. Past C5, **ask the user** before simplifying any Must item.
 - Operations: public hosting, TLS, CI pipeline, backups and restore drills (documented as limitations).
 - Out of scope list from Phase 1 is unchanged.
 
+## Revision R1: re-plan after the stack change (2026-12-19, APPROVED, option A)
+Supersedes the Phase 2 schedule. The user approved it on 2026-12-19 with "Approve, option A". The Phase 2 requirements, MVP definition, Definition of Done and cut-ladder principles stay; only estimates and the stack-dependent tasks change.
+
+**What the user changed (Phase 3 message):** (1) PostgreSQL instead of SQLite; (2) run the Docker engine; (3) no Django: Express or Next.js with React and a JSON API; (4) connect to a cloud database and no local storage.
+
+**What I did:** started Docker Desktop (engine 28.5.1 up after about 48 s; 0 images, 13 older local volumes of about 1.08 GB that are not mine and were not touched); checked the new packages and outbound network (see "Verification evidence"). No code, no account, no cloud resource was created.
+
+**Requirement effects:** no functional change. New NFR-012 (no persistent local data store) and AC-054 added from the user's message. AC-006 keeps its original wording (a JSON API does return 401).
+
+### Revised estimates (all estimates, lower confidence than Phase 2)
+| ID | Task | Phase 2 est. | R1 est. | Why it grows |
+|---|---|---:|---:|---|
+| T01 | Phase 3 design (revised) | 8 | 8 | same |
+| T02 | Skeleton: Next.js + TypeScript, `pg` pool to the cloud DB, SQL migration runner, lint/format/typecheck/test scripts, ephemeral test-DB script | 12 | 20 | TypeScript and Next tooling, cloud connection, migration runner. **Blocked until you supply `DATABASE_URL`** |
+| T03 | Auth: sessions table, Argon2id, guards, Origin check, React forms and auth context | 15 | 22 | API plus UI plus session code that Django gave for free |
+| T04 | Books: admin API and React forms, page split | 15 | 22 | two layers instead of generic views |
+| T05 | Catalog and search: API and UI | 8 | 12 | |
+| T06 | Reader: API, React reader, resume, auto status, activity | 18 | 22 | |
+| T07 | Library: API and UI | 8 | 12 | |
+| T08 | Reader home | 5 | 6 | |
+| T09 | Reader dashboard | 7 | 9 | |
+| T10 | Users: admin API and forms | 8 | 12 | |
+| T11 | Bookmarks | 7 | 9 | |
+| T12 | Ratings | 4 | 5 | |
+| T13 | Admin dashboard and SVG charts | 12 | 15 | |
+| T14 | Demo seed (against the cloud DB) | 6 | 8 | network round trips |
+| | **Build subtotal** | **133** | **182** | |
+| T15 | QA and hardening | 20 | 20 | |
+| T16 | README, demo script, rehearsal | 12 | 12 | |
+| T17 | Buffer | 15 | 15 | |
+| | **Total** | **180** | **229** | **about 49 over the 3-hour budget** |
+
+### Options to recover (your decision; I will not cut Must items on my own)
+- **A. Extend the budget** to about 230 minutes. Keeps every Must item.
+- **B. Keep 180 minutes and cut scope.** The existing cut ladder C1 to C5 saves about 20 min. Dropping both Bookmarks and Ratings (Must items in the assignment) saves about 14 more. That reaches about 195, **still about 15 over**, so B alone does not fit.
+- **C. Hybrid:** about 200 minutes plus the cut ladder, deferring bookmarks note editing and the second chart.
+- Not a lever: switching between Next.js and Express does not shorten this much (Express plus React needs two projects).
+
+**Decision (2026-12-19): option A.** The budget is about 230 minutes and every Must item stays. Elapsed time is still unknown, and the extra time is the user's call. The cut ladder C1 to C5 (about 20 min) remains available if checkpoints slip.
+
+### Re-based checkpoints (estimates, cumulative minutes from the start of T01)
+| Task | Est. | Cum. | Checkpoint |
+|---|---:|---:|---|
+| T01 design | 8 | 8 | |
+| T02 skeleton | 20 | 28 | Starts only after the user provides `DATABASE_URL` |
+| T03 auth | 22 | 50 | |
+| T04 books | 22 | 72 | |
+| T05 catalog | 12 | 84 | |
+| T06 reader | 22 | 106 | **CP1:** headline feature works. If actual is past about 125, apply cut ladder C1 to C3 |
+| T07 library | 12 | 118 | |
+| T08 home | 6 | 124 | |
+| T09 reader dashboard | 9 | 133 | |
+| T10 users | 12 | 145 | |
+| T11 bookmarks | 9 | 154 | |
+| T12 ratings | 5 | 159 | **CP2:** all Reader features. If actual is past about 180, apply C4 and C5 |
+| T13 admin dashboard | 15 | 174 | |
+| T14 demo seed | 8 | 182 | **CP3:** feature freeze at 182, or at actual minute 200 at the latest |
+| T15 QA | 20 | 202 | **CP4:** Critical and High defects fixed |
+| T16 README, demo | 12 | 214 | |
+| T17 buffer | 15 | 229 | |
+
+## Design (Phase 3, REVISED, APPROVED 2026-12-19)
+This replaces my earlier Django design (kept in DECISION_LOG as the alternative the user eliminated).
+
+### 1. Stack selection
+**Proposed:** **Next.js (App Router) with React and TypeScript**, Node 24, **JSON API** in Next route handlers under `/api/*`, **PostgreSQL in the cloud**, `pg` driver, `zod` validation, `@node-rs/argon2` for Argon2id, Vitest, ESLint, Prettier. No CSS framework, no chart library, no ORM.
+
+Versions published today (read-only `npm view`, nothing installed): Next 16.5.3, React 19.3.1, TypeScript 7.1.2, ESLint 10.17.0, Vitest 5.1.2, `pg` 8.23.1, `zod` 4.6.7, `@node-rs/argon2` 2.2.2, Express 5.3.0, Vite 8.4.4. **Several of these major versions are newer than what I know well** (my knowledge ends around mid-2026), so API details may differ from my expectations. Mitigation: pin exact versions, verify in T02 by running install, type-check, lint and a test, and fall back to the previous major (for example TypeScript 5.x, Next 15) if T02 shows problems.
+
+| Criterion (weight) | Next.js + React + JSON API | Express + React (Vite) + JSON API |
+|---|---:|---:|
+| Requirement fit (30%) | 5 | 5 |
+| Delivery speed (25%) | 4 | 3 |
+| Reliability/risk (20%) | 3 | 4 |
+| Maintainability (15%) | 4 | 3 |
+| Familiarity/tool availability (10%) | 3 | 3 |
+| **Weighted score** | **4.0** | **3.8** |
+
+Subjective scores, a near tie. Next.js wins on one project, one dev server, one origin (no CORS or proxy) and built-in routing. Express plus React wins on being more explicit and stable (my reliability score), but needs two projects and a proxy. **If you prefer Express, say so; the data model, API and tasks stay the same.**
+
+**Database:** PostgreSQL hosted by a cloud provider; the app runs on your machine and connects over TLS. **Recommended provider: Neon** (free tier, plain Postgres connection string, no card needed as far as I know, branches for a separate database). Alternatives: Supabase, Railway, Aiven. **You create the account and put the connection string in a git-ignored `.env` yourself; I never see or handle the credential.** Outbound TCP 5432 and 443 from this machine both work (checked against a public test host with no data sent). Not verified: the provider's free-tier limits and region latency.
+
+**Docker's role (proposed reconciliation of "run Docker" and "no local storage"):** the cloud database holds all real data. Docker runs an **ephemeral** PostgreSQL container used **only for automated tests**: no volume, data directory on tmpfs, bound to 127.0.0.1, throwaway random password, destroyed after the run. This keeps destructive tests away from the cloud database and leaves nothing on disk. The `postgres` image must be downloaded once; I will ask before pulling it (T02). If you do not want even this, tests would use a second cloud database instead (slower, needs another connection string).
+
+**"No local storage" (NFR-012), as I read it:** no database file, no Docker volume, no uploaded files, no browser `localStorage`/`sessionStorage`/IndexedDB for application data, and no log files; progress and sessions live only in the cloud database, and the browser holds only an HttpOnly session cookie.
+
+### 2. Architecture and components
+One Next.js process serves the React pages and the JSON API. No separate API server, no microservices, no queue.
+
+```
+Browser (React pages)  --fetch JSON + session cookie-->  Next.js route handlers
+                                                         guards -> zod validation -> services -> pg pool --TLS--> Cloud PostgreSQL
+```
+
+| Part | Responsibility |
+|---|---|
+| `src/app/**/page.tsx` | React pages and layouts (client components that call the API) |
+| `src/app/api/**/route.ts` | Thin JSON handlers: authenticate, authorize, validate, call a service, shape the response |
+| `src/server/*.ts` | Business rules as plain functions: `books`, `users`, `library`, `reading` (progress), `bookmarks`, `ratings`, `stats`, `pagesplit` |
+| `src/lib/` | `db` (pool, query and transaction helpers), `session`, `guards`, `errors`, `logger`, `http` helpers |
+| `db/migrations/*.sql` | Versioned SQL migrations, applied by a small runner script |
+| `scripts/` | `migrate`, `seed-admin`, `seed-demo`, `test-db` (Docker up/down) |
+
+Dependency direction: routes call services, services call `db`; services never import routes. No repository, factory or dependency-injection layer (YAGNI).
+
+### 3. Data model (PostgreSQL)
+```mermaid
+erDiagram
+  USERS ||--o{ SESSIONS : has
+  USERS ||--o{ LIBRARY_ENTRIES : owns
+  BOOKS ||--o{ LIBRARY_ENTRIES : "added as"
+  BOOKS ||--|{ PAGES : contains
+  LIBRARY_ENTRIES ||--o{ BOOKMARKS : has
+  LIBRARY_ENTRIES ||--o| RATINGS : has
+  USERS ||--o{ READING_ACTIVITY : logs
+  BOOKS ||--o{ READING_ACTIVITY : "logged for"
+```
+
+| Table | Columns and constraints |
+|---|---|
+| `users` | id (bigint identity PK); email (text, unique index on `lower(email)`); name (1 to 100); password_hash; role (`ADMIN` or `READER`, check); created_at (timestamptz) |
+| `sessions` | id (SHA-256 of the cookie token, PK); user_id (FK, cascade); created_at; expires_at; index on user_id and expires_at |
+| `books` | id; title (1 to 200); author (1 to 100); category (1 to 50); cover_url (null or http/https up to 2048); created_at; updated_at |
+| `pages` | book_id (FK, cascade); number (>= 1); text (1 to 5,000 characters); PK (book_id, number) |
+| `library_entries` | id; user_id (FK, cascade); book_id (FK, cascade); status (`PENDING`, `READING`, `COMPLETED`, check); last_page (>= 1, default 1); furthest_page (>= 0, default 0); added_at; last_read_at (null); completed_at (null); unique (user_id, book_id) |
+| `bookmarks` | id; entry_id (FK, cascade); page (>= 1); note (up to 255, null); created_at; unique (entry_id, page) |
+| `ratings` | entry_id (PK and FK, cascade); value (smallint, check 1 to 5); updated_at |
+| `reading_activity` | id; user_id (FK, cascade); book_id (FK, cascade); page; read_at (timestamptz); indexes on read_at, (user_id, read_at), book_id |
+
+Design notes (unchanged in spirit from the earlier design):
+- **Page count N is derived** with a count over `pages`.
+- **Cascades implement BR-12.** Removing a library entry deletes its progress, bookmarks and rating but **keeps** `reading_activity` (DEC-018).
+- **Bookmarks store a page number**, so rebuilding a book's pages on edit is safe. A bookmark beyond a shrunken book opens the last page.
+- **Metrics:** total pages read = sum of `furthest_page`; most-read = distinct users per book in `reading_activity`, ties by event count, then title; active users = distinct users with activity in the last 7 days; books being read = distinct books with a `READING` entry; pages per day = activity grouped by `date_trunc('day', read_at AT TIME ZONE 'Asia/Kolkata')`, zero-filled (A-13). Stats functions take `now` as a parameter, so the 6-day and 8-day boundary test (AC-046) needs no clock tricks.
+- **Search** uses `ILIKE` with `%`, `_` and `\` escaped in application code; Postgres handles case-insensitivity beyond plain English letters.
+- **Progress rules** (one transaction, row locked with `SELECT ... FOR UPDATE`): *open* creates the entry as `READING` or turns `PENDING` into `READING`, and records the first view; *turn* accepts an integer from 1 to N only, sets `last_page`, raises `furthest_page`, sets `last_read_at`, adds an activity row only when the page changed or on the first view, and sets `COMPLETED` on page N (never reverted automatically); *resume* shows `min(last_page, N)`; a manual status change never moves the page.
+
+### 4. API contract (JSON, session cookie)
+**Conventions:** request and response bodies are JSON. Lists are paginated: `?page=` and `?pageSize=` (default 12, maximum 50) returning `{ items, page, pageSize, total }`. **Errors** use one shape: `{ "error": { "code": "VALIDATION", "message": "...", "fields": { "email": "..." } } }`.
+**Status codes:** 200, 201 created, 204 no content, 400 invalid input, 401 not signed in, 403 wrong role, 404 missing or not yours, 409 conflict (duplicate email, duplicate bookmark), 503 database unreachable, 500 unexpected (generic message). `PUT` and `DELETE` are idempotent.
+
+| Method and path | Who | Purpose |
+|---|---|---|
+| `POST /api/auth/signup` | public | Create a Reader (name, email, password) |
+| `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` | public / signed in | Session |
+| `GET /api/books`, `GET /api/books/:id`, `GET /api/categories` | Reader | Catalog, search (`q`, `category`), detail |
+| `PUT /api/books/:id/rating` | Reader | Give or change a rating `{ value }` |
+| `GET /api/library`, `POST /api/library` `{ bookId }` | Reader | List, add (Pending) |
+| `PATCH /api/library/:bookId` `{ status }`, `DELETE /api/library/:bookId` | Reader | Set status, remove |
+| `POST /api/library/:bookId/open` | Reader | Start or continue; returns the reading payload |
+| `GET /api/read/:bookId` | Reader | Saved page text and progress |
+| `PUT /api/read/:bookId/position` `{ page }` | Reader | Turn to an absolute page; returns the new reading payload |
+| `GET/POST /api/bookmarks`, `PATCH/DELETE /api/bookmarks/:id` | Reader | Bookmarks CRUD |
+| `GET /api/me/home`, `GET /api/me/dashboard` | Reader | Continue Reading, dashboard |
+| `GET/POST /api/admin/books`, `GET/PUT/DELETE /api/admin/books/:id` | Admin | Books CRUD (content is one text with pages separated by a line `---PAGE---`) |
+| `GET/POST /api/admin/users`, `GET/PATCH/DELETE /api/admin/users/:id` | Admin | Users CRUD, BR-13 enforced |
+| `GET /api/admin/stats` | Admin | Totals, most-read, per-day activity |
+
+**Reading payload:** `{ bookId, title, page: { number, text }, totalPages, status, percent }`.
+
+**Page-turn flow (DEC-017):** the React reader shows a page only **after** the server confirms it, using the payload returned by `PUT .../position`. Buttons are disabled while a request is in flight, and the target page is absolute, so double clicks and ordering races cannot corrupt progress (AC-030). If the request fails, an error banner appears and the previously confirmed page stays on screen (AC-031).
+
+### 5. Frontend routes and state
+| Route | Who | Content |
+|---|---|---|
+| `/login`, `/signup` | public | Forms |
+| `/` | Reader (Admin is redirected to `/admin`) | Continue Reading |
+| `/books`, `/books/[id]` | Reader | Catalog and search, detail with add, rating |
+| `/read/[bookId]` | Reader | Reader with Next/Previous, bookmark current page |
+| `/library`, `/dashboard`, `/bookmarks` | Reader | Library, dashboard, bookmarks |
+| `/admin`, `/admin/books`, `/admin/books/new`, `/admin/books/[id]/edit`, `/admin/users`, `/admin/users/new`, `/admin/users/[id]/edit` | Admin | Dashboard and CRUD forms |
+
+- **State:** server state through one small `useApi` hook (loading, error, data); the current user from `/api/auth/me` in a React context. No Redux, no data-fetching library, and **no browser storage** (NFR-012).
+- **Charts:** a React component draws SVG bars with a visible data table for accessibility.
+- **Styling:** one hand-written CSS file; mobile first; buttons at least 44 px tall.
+- **UI states:** explicit loading, empty and error states; zero totals render as `0`.
+- Page protection in the UI is only a convenience (a redirect when `/api/auth/me` returns 401). **Real authorization is in the API.**
+
+### 6. Validation and security boundaries
+| Layer | Role |
+|---|---|
+| HTML attributes | Usability only |
+| `zod` schemas in each handler | Authoritative validation: the Phase 1 limits table |
+| Service guards | Page range, ownership, last-Admin rule |
+| Database constraints | Last line: unique, FK, check |
+
+| Concern | Design |
+|---|---|
+| Authentication | Argon2id (`@node-rs/argon2`); password 8 to 128 characters; generic login error |
+| Sessions | Opaque random token in an HttpOnly, SameSite=Lax, Secure (outside local dev) cookie; only its SHA-256 is stored; expiry 14 days; checked in the database on every request, so deleting a user or changing a role takes effect at once (AC-017). No JWT (DEC-022) |
+| Authorization | Every handler is wrapped by a guard that declares its role (`PUBLIC`, `READER`, `ADMIN`); Reader on `/api/admin/*` gets 403, Admin on reader routes gets 403 (A-04). Next middleware only does an optimistic redirect; it is not the security boundary |
+| Data isolation | Every reader query filters by the session user id; others' ids return 404 |
+| CSRF | SameSite=Lax cookie plus a required matching `Origin` header (or `Sec-Fetch-Site: same-origin`) on POST, PUT, PATCH, DELETE; JSON content type required |
+| XSS | React escapes output; `dangerouslySetInnerHTML` is not used (grep in QA); book text rendered as plain text; response headers `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy` set in `next.config` |
+| SQL injection | Parameterized queries only; a single query helper; no string-built SQL (grep in QA); LIKE wildcards escaped |
+| Cover URLs | http/https allow-list; `referrerPolicy="no-referrer"` on the image |
+| Secrets | `DATABASE_URL`, seed passwords and the like only in environment variables or a git-ignored `.env`; `.env.example` has placeholders; no credential has a default in code; the cloud connection requires TLS |
+| Request limits | Body size capped at 2.5 MB in a shared helper; page and length limits from the validation table; list page size capped at 50 |
+| Known gaps | No login rate limiting (FR-041), no CSP header, no least-privilege database role beyond the provider default; documented as limitations |
+
+### 7. Error handling
+- One `handle()` wrapper maps typed errors (validation, unauthenticated, forbidden, not found, conflict) to the status codes and error shape above.
+- Unexpected errors return a generic 500 with a request id; the full error goes to the log only.
+- **Cloud database failures:** the pool has a 10 s connection timeout and a 10 s statement timeout; reads retry once on a connection error; a final failure returns 503 and the UI shows "Cannot reach the database, try again" (never a silent failure).
+- Multi-row writes (book plus pages, progress plus activity, user delete, seeding) run in a transaction; connections are always released.
+- The reader never shows an unconfirmed page (see page-turn flow).
+
+### 8. Logging
+Console only, JSON lines with timestamp, level, event and request id (no files, NFR-012). Audit events: login success and failure (user id if known, **no email or password**), Admin create/update/delete of books and users (actor id, action, target id). Never logged: passwords, hashes, session tokens, request bodies, book text, `DATABASE_URL`.
+
+### 9. Test strategy
+- **Tools:** Vitest; handler-level integration tests call the exported route handlers with `Request` objects against the **ephemeral Docker PostgreSQL** (not the cloud DB). Tests refuse to run unless `TEST_DATABASE_URL` points at `localhost` or `127.0.0.1` and differs from `DATABASE_URL`.
+- **Static checks:** `tsc --noEmit` (type check), ESLint with `eqeqeq` (Rulebook section 3), Prettier check.
+- **Automated critical set (DEC-015):** AC-001, 003, 004, 006, 007, 020, 027, 028, 030, 032, 034, 042, 043, 046. A **route sweep test** finds every `route.ts` file and calls each method anonymously (expect 401 unless on the public allow-list) and as the wrong role (expect 403); AC-030 repeats the same target page and checks the stored page and activity count; stats tests use exact fixtures and pass `now`.
+- **Manual (T15):** checklist in `docs/TEST_PLAN.md` for UI criteria (two-browser resume AC-029, 375 px AC-052, charts AC-049, confirmations, restart AC-050) and for the cloud path (cold start, offline behaviour).
+- **Not covered:** browser automation. Only executed tests are reported.
+
+### 10. Project structure
+```
+<repo root>                       (today the "Delhi police" folder)
+  package.json  package-lock.json  tsconfig.json  next.config.ts
+  eslint.config.mjs  .prettierrc  vitest.config.ts
+  .env.example  .gitignore  README.md
+  db/migrations/0001_init.sql ...
+  scripts/        migrate.ts  seed-admin.ts  seed-demo.ts  test-db.ps1
+  src/app/        layout.tsx  page.tsx  login/ signup/ books/ read/ library/ dashboard/ bookmarks/ admin/
+  src/app/api/    auth/ books/ library/ read/ bookmarks/ me/ admin/   (route.ts files)
+  src/server/     books.ts users.ts library.ts reading.ts bookmarks.ts ratings.ts stats.ts pagesplit.ts
+  src/lib/        db.ts session.ts guards.ts errors.ts logger.ts http.ts
+  src/components/ BookCard ProgressBar BarChart Pagination ...
+  src/styles/     app.css
+  tests/          api/  server/  routes-sweep.test.ts
+  docs/           TEST_PLAN.md (created in T15)
+  ai_agent_assessment_kit/        existing kit and project documents (kept as is)
+```
+- **OneDrive:** `node_modules` and `.next` are very large and would sync constantly. Proposed: create them as junctions that point outside OneDrive (verified in T02), or move the working copy outside OneDrive. Your call (section 11).
+- **Configuration variables:** `DATABASE_URL` (secret, from your provider), `TEST_DATABASE_URL` (set by the test script for the session), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `DEMO_USER_PASSWORD`, `LOG_LEVEL`. No credential has a default in code.
+- **Seeding:** `seed-admin` is idempotent; `seed-demo --reset` refills demo data (books from public-domain or self-written text, Readers, 14 days of activity) in the cloud database.
+
+### 11. Items approved by the user on 2026-12-19 ("Approve, option A")
+The user approved the design as proposed, so these stand as written, except that the cloud account and `DATABASE_URL` are still to be provided by the user:
+1. **Next.js over Express** (near tie, section 1).
+2. **Cloud provider:** Neon recommended. You create the account and set `DATABASE_URL` yourself.
+3. **"No local storage" meaning** (NFR-012, section 1) and **Docker used only for an ephemeral test database** (image download approved separately at T02).
+4. **Schedule:** option A, B or C in Revision R1 (the plan is about 49 minutes over budget otherwise).
+5. **OneDrive:** junctions for `node_modules` and `.next`, or move the repo outside OneDrive.
+6. **Dependencies:** `next`, `react`, `react-dom`, `pg`, `zod`, `@node-rs/argon2`; dev: `typescript`, `eslint` (+ Next config), `prettier`, `vitest`, type packages. No ORM, no UI or chart library.
+7. **Version risk:** several majors are newer than my knowledge (section 1); fallback to the previous major if T02 fails.
+8. **Time zone `Asia/Kolkata`** for day buckets (A-13, unchanged) and **sign-up redirects to login** (AC-001 as written).
+
 ## Approved technical decisions
-Nothing is approved yet. All of these are decided in Phase 3.
-- Language/runtime: not decided
-- Frontend: not decided
-- Backend: not decided
-- Database: not decided (must be a persistent database, FR-037)
-- Libraries: not decided
-- Architecture: not decided (a single deployable app is the likely direction; see DEC-002 when written)
-- Deployment target: local run for the demo [A-11]
-See DECISION_LOG.md for rationale and opportunity costs.
+**APPROVED by the user on 2026-12-19 (Phase 3, revised design).** Exact package versions are pinned and verified in T02; if T02 shows a problem, the previous major is used and the change is logged.
+- Language/runtime: TypeScript on Node 24
+- Frontend: React with Next.js (App Router), plain CSS, SVG charts
+- Backend: Next.js route handlers (JSON API), `zod` validation, opaque database sessions
+- Database: PostgreSQL in the cloud (provider proposed: Neon); ephemeral Docker PostgreSQL for tests only
+- Libraries: `pg`, `zod`, `@node-rs/argon2`; dev tooling listed in section 11
+- Architecture: single Next.js application, services layer, SQL migrations
+- Deployment target: the app runs locally for the demo (internet needed for the cloud database); hosting the app in the cloud is not requested and is deferred [A-11]
+See DECISION_LOG.md for rationale and opportunity costs (DEC-002, DEC-003, DEC-017 to DEC-022).
 
 ## Commands
-Not available yet: no package manifest or code exists.
-- Install:
-- Development:
-- Test:
-- Lint/format:
-- Type-check:
-- Build:
+**Planned, not yet run:** no project files exist yet. Each is verified and the real output recorded when the skeleton task (T02) is done.
+- Install: `npm install` (commit `package-lock.json`)
+- Configure: copy `.env.example` to `.env` and fill in `DATABASE_URL` yourself
+- Migrate and seed: `npm run db:migrate`, `npm run db:seed-admin`, `npm run db:seed-demo`
+- Development: `npm run dev`
+- Test: start the test database with `scripts/test-db.ps1 up`, then `npm test`, then `scripts/test-db.ps1 down`
+- Lint/format: `npm run lint`, `npm run format:check`
+- Type-check: `npm run typecheck`
+- Build: `npm run build`
 
 ## Current status
 - Completed: Phase 0 inspection. Git repo initialized on `main`, `origin` linked to `BhaveshBhardwaj/Reading-portal`, `.gitignore` and the assessment kit committed (2 local commits, not pushed). Phase 1 requirements drafted.
-- In progress: nothing. Phase 2 plan approved; waiting for the Phase 3 (design) prompt.
-- Not started: design (Phase 3), setup, all implementation, tests, README.
-- Task status: T00 done (Phases 0 to 2). T01 to T17 not started. Actual minutes used so far: not measured.
+- In progress: nothing. Phase 3 design and schedule option A are approved; waiting for the Phase 4 (project skeleton) prompt. Docker Desktop was started on request and is running (engine 28.5.1).
+- Blocked on the user: the cloud PostgreSQL account and `DATABASE_URL` (Q-08). T02 cannot finish its database checks without it.
+- Not started: setup (T02) onward, all implementation, tests, README.
+- Task status: T00 done (Phases 0 to 2). T01 done (design approved). T02 to T17 not started. Actual minutes used so far: not measured.
 - Known bugs: none (no code).
 
 ## Verification evidence
@@ -419,11 +702,12 @@ Not available yet: no package manifest or code exists.
 | Lint/type-check | | Not run (no code) | |
 | Build | | Not run (no code) | |
 
-Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 3.10.11 and 3.13.7, Java 17, Rust 1.90, Docker 28.5.1, Git 2.51.0); remote repo had no branches (2026-12-19). Phase 2 environment checks (2026-12-19): `npm ping` PONG 361 ms; Docker engine not running; dev ports free; 137 GB free; `sqlite3` present in both Pythons; `node:sqlite` present but experimental.
+Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 3.10.11 and 3.13.7, Java 17, Rust 1.90, Docker 28.5.1, Git 2.51.0); remote repo had no branches (2026-12-19). Phase 3 revision checks (2026-12-19, nothing installed): `Start-Process` Docker Desktop, then `docker info` returned server version 28.5.1 after about 48 s (images 0; 13 older local volumes, about 1.08 GB, not mine, untouched); `npm view` shows Next 16.5.3, React 19.3.1, Express 5.3.0, Vite 8.4.4, `pg` 8.23.1, `zod` 4.6.7, `@node-rs/argon2` 2.2.2, `argon2` 0.45.3, `bcryptjs` 3.0.3, Vitest 5.1.2, TypeScript 7.1.2, ESLint 10.17.0, Prettier 3.10.3 (Next requires Node >= 20.9.0; installed Node is 24.11.0); outbound TCP 5432 and 443 to a public test host both reachable (`Test-NetConnection`, no data sent). Earlier Django-era check (superseded): Django 5.2.20 and 6.1.4, argon2-cffi 25.1.0. Phase 2 environment checks (2026-12-19): `npm ping` PONG 361 ms; Docker engine not running; dev ports free; 137 GB free; `sqlite3` present in both Pythons; `node:sqlite` present but experimental.
 
 ## Known limitations and risks
 - Requirements are accepted but rest on assumptions A-01 to A-12 (accepted as defaults, not independently validated against the assessor's expectations).
 - Time estimates are unverified. The Phase 2 plan fits 180 minutes on paper (133 build, 20 QA, 12 docs and demo, 15 buffer) but only after trimming the Phase 1 estimate of 195 minutes; a 20% build overrun would exceed the buffer.
+- Design limitations (proposed): the app depends on internet access and on a cloud free tier (cold starts, connection limits); no login rate limiting, no CSP header, no least-privilege database role beyond the provider default; the app runs on the Next.js development server for the demo, not a production deployment; categories are case-sensitive free text; a Completed book moved back shows its current page with a Completed badge; no browser automation tests.
 - The "kit" files live in `ai_agent_assessment_kit/code/`, not `./code/` as the prompts say. This file is edited in place there.
 - The Git author email was set for this repo only; the global config still has a placeholder.
 
@@ -432,7 +716,7 @@ Documentation-only checks so far: tools found (Node 24.11.0, npm 11.6.1, Python 
 - Demo data: 1 Admin, 2 to 3 Readers, 6 to 8 short public-domain or self-written books, 2 weeks of seeded reading history.
 - Primary user journey: Reader logs in, sees Continue Reading, reads a few pages, logs out, logs in from a second browser, and resumes on the same page.
 - Differentiating feature: server-side resume across devices, backed by the Admin dashboard's activity charts.
-- Fallback: a seeded database snapshot and a short recorded run-through.
+- Fallback: a short recorded run-through; if the internet or the cloud database is down, a declared offline fallback using an ephemeral local Docker PostgreSQL seeded for the demo only.
 
 ## Update rules
 - Update after each accepted phase or meaningful implementation slice.

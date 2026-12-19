@@ -63,20 +63,22 @@ truth. Explain assumptions; do not score trivial choices.
 - Validation: Must-have acceptance criteria tested.
 
 ### DEC-002 — Architecture
-- Phase: Design
-- Chosen:
-- Best alternative:
-- Reason:
-- Opportunity cost:
-- Validation:
+- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19
+- Chosen: One Next.js application: React pages plus a JSON API in route handlers, a plain services layer (`src/server`), SQL migrations, one process. No microservices, no ORM, no separate API server, no repository or dependency-injection layers.
+- Best alternative: Express API plus a separate React (Vite) app, a second project behind a proxy. (My first proposal, a server-rendered Django monolith, was eliminated by the user.)
+- Reason: One project, one dev server and one origin (no CORS) fit the user's React plus JSON API requirement with the least moving parts; services keep rules out of handlers and testable.
+- Opportunity cost: No standalone API server that other clients could deploy separately; Next.js conventions and fast-moving versions add risk; my first design was cheaper to build (see DEC-020).
+- Validation: Phase 3 design review; slices must keep the app runnable; weighted comparison in PROJECT_CONTEXT, Design section 1 (Next.js 4.0, Express plus React 3.8; subjective scores, a near tie).
+- Revisit if: The user prefers Express (tasks and API stay the same), or a mobile client needs a separate API.
 
 ### DEC-003 — Technology stack
-- Phase: Design
-- Chosen:
-- Best alternative:
-- Reason:
-- Opportunity cost:
-- Validation:
+- Phase: Design (revised 2026-12-19) — APPROVED by the user on 2026-12-19 (Neon is the proposed provider; the user still has to create the account)
+- Chosen: TypeScript on Node 24; Next.js 16.x with React 19; PostgreSQL in the cloud (Neon proposed); `pg`, `zod`, `@node-rs/argon2`; dev tools ESLint, Prettier, Vitest, `tsc`; an ephemeral Docker PostgreSQL for automated tests only. Versions to be pinned in T02.
+- Best alternative: Express 5 plus React with Vite, same database. Rejected by the user: Django, SQLite, any local database file.
+- Reason: Follows the user's instructions (no Django; Express or Next.js with React and a JSON API; PostgreSQL; cloud database). Next.js over Express by a small margin: one project and one origin.
+- Opportunity cost: The estimate grows from 180 to about 229 minutes (DEC-020); several package majors are newer than I know (Next 16.5.3, TypeScript 7.1.2, ESLint 10.17.0, Vitest 5.1.2); no ORM means hand-written SQL; the cloud free tier brings cold starts and limits; internet is required.
+- Validation: T02 must install, type-check, lint, start and run one test with real output recorded.
+- Revisit if: T02 shows version problems (use the previous major), or the user picks Express.
 
 ### DEC-004 — Incremental implementation
 - Phase: Development
@@ -218,7 +220,7 @@ with the stated defaults (see PROJECT_CONTEXT.md). Q-07 (stack) is still open fo
 - Revisit if: Slices run faster or slower than the estimates; re-plan at Phase 2.
 
 ## Phase 2 entries (Feasibility and planning) — APPROVED by the user on 2026-12-19 ("Approve plan")
-DEC-014 to DEC-016 stand as written. The user did not give elapsed time, so DEC-014's
+DEC-014 to DEC-016 stand as written, except that DEC-014's minute figures (180 total, 133 build) were superseded by DEC-020, option A (229 total, 182 build). The user did not give elapsed time, so DEC-014's
 reserves and checkpoints are sized against the full 180 minutes.
 
 ### DEC-014 — Schedule plan: single stream, explicit reserves, checkpoints
@@ -282,3 +284,111 @@ reserves and checkpoints are sized against the full 180 minutes.
 | Buffer | T17 unallocated | One more slice | 15 min | One thin slice (for example the second chart) | Estimates are unmeasured |
 | Lean seed | T14 | Manual data entry | 6 min | Time for the Admin dashboard | Needed to verify metrics and demo |
 | Cut ladder first | C1 second chart | Cut ratings or bookmarks | 4 min saved | Weaker FR-036 | Keeps every CRUD area intact
+
+## Phase 3 entries (Design) — APPROVED by the user on 2026-12-19 ("Approve, option A")
+DEC-017 to DEC-022 stand as written. DEC-002 and DEC-003 above are the architecture and stack decisions (revised). My first design (Django, SQLite) was rejected by the user on 2026-12-19; it is kept here only as an alternative that was considered.
+
+### DEC-017 — Server-confirmed page turns (absolute, idempotent PUT)
+- Date / SDLC phase: 2026-12-19, Design (revised)
+- Requirement(s) affected: FR-026 to FR-029; AC-027 to AC-031
+- Problem: The displayed page must equal the saved page, even with rapid clicks or a failed save.
+- Constraints: React client with a JSON API; no browser storage allowed (NFR-012).
+- Options considered:
+  1. `PUT /api/read/:bookId/position` with an absolute page; the UI shows a page only after the server confirms it and disables the buttons while a request is in flight.
+  2. Optimistic UI: show the new page at once and save in the background.
+  3. Relative "next/previous" calls.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (feels instant, but can show a page that was not saved, and needs conflict handling).
+- Reason for choice: Makes AC-030 and AC-031 true by construction; an absolute PUT is idempotent, so retries and double clicks are harmless.
+- Opportunity cost: Each turn waits for a cloud round trip, so the feel depends on network latency (NFR-006 target of 500 ms must be measured).
+- Expected benefit: No wrong-page resume and no false "saved" state.
+- Risks / downsides: Slow cloud database or cold start makes turns feel sluggish.
+- Validation / evidence: Tests for AC-027, 028, 030; manual checks for AC-029, 031.
+- Revisit if: Measured latency is poor; add optimistic UI with rollback later (Could).
+
+### DEC-018 — Data integrity through cascades; activity kept when a library entry is removed
+- Date / SDLC phase: 2026-12-19, Design
+- Requirement(s) affected: BR-12, FR-017, FR-034 to FR-036
+- Problem: Deletes must remove dependent data (BR-12), yet admin statistics should not change just because a Reader tidies their library.
+- Constraints: Rulebook section 10 (constraints, no orphan rows); A-09.
+- Options considered:
+  1. Bookmarks and ratings reference the library entry (cascade); `reading_activity` references user and book directly.
+  2. Everything references the library entry, including activity.
+  3. Application code deletes dependents by hand.
+- Chosen option: 1.
+- Best alternative not chosen: 2 (simplest cascade graph, but removing an entry would erase portal-wide history).
+- Reason for choice: PostgreSQL enforces BR-12 through foreign keys; admin history survives library tidying.
+- Opportunity cost: One more foreign-key path to reason about; a deleted user's or book's activity is still removed (by design).
+- Expected benefit: No orphan rows (AC-012, AC-017, AC-022 verifiable by a database check).
+- Risks / downsides: Activity of a removed library entry still counts towards admin metrics (the reading did happen).
+- Validation / evidence: AC-012, AC-017, AC-022, AC-046 to AC-048.
+- Revisit if: The assessor expects removal to erase all trace of the Reader's activity.
+
+### DEC-019 — Dependencies and tooling
+- Date / SDLC phase: 2026-12-19, Design (revised)
+- Requirement(s) affected: NFR-001, NFR-004, NFR-011; Rulebook sections 3, 5 and 14
+- Problem: Every dependency needs justification; the Rulebook asks for a linter, a formatter, type checks and `eqeqeq` for TypeScript.
+- Constraints: Tight schedule; Windows.
+- Options considered: ORM (Prisma or Drizzle) versus plain `pg` with SQL files; `@node-rs/argon2` versus `argon2` (native build) versus `bcryptjs`; `zod` versus hand validation; a chart library versus SVG; a CSS framework versus one CSS file; a data-fetching library versus a small hook.
+- Chosen option: `pg` with SQL migrations and a small runner; `@node-rs/argon2` (prebuilt binaries, Argon2id named in NFR-001); `zod`; hand-drawn SVG charts; plain CSS; a small `useApi` hook. Dev: `typescript`, ESLint (with `eqeqeq`), Prettier, Vitest.
+- Best alternative not chosen: An ORM with generated types and migrations (less SQL to write).
+- Reason for choice: Fewest moving parts and packages I can reason about; SQL is transparent for review and the viva; avoids ORM engine and version surprises.
+- Opportunity cost: More hand-written SQL and row typing; hand-rolled migration runner; plain charts and styling.
+- Expected benefit: Small, explainable dependency list; parameterized SQL in one helper.
+- Risks / downsides: Hand-written SQL can have mistakes; majors newer than my knowledge (verify in T02).
+- Validation / evidence: `npm install`, `npm run typecheck`, `npm run lint`, `npm test` in T02 with real output.
+- Revisit if: SQL volume becomes the bottleneck; then adopt an ORM.
+
+### DEC-020 — User-directed change of stack and storage; schedule impact
+- Date / SDLC phase: 2026-12-19, Design (change request after Phase 2 approval)
+- Requirement(s) affected: FR-037, NFR-009, NFR-012 (new), AC-054 (new); schedule T02 to T14; supersedes DEC-014's numbers
+- Problem: After the Phase 3 design, the user asked for PostgreSQL, the Docker engine running, no Django, Express or Next.js with React and a JSON API, and a cloud database with no local storage. Rulebook section 14: ask before major scope or architecture changes; the user directed this one.
+- Constraints: 3-hour budget; plan approved for the earlier stack.
+- Options considered:
+  1. A. Extend the budget to about 230 minutes and keep every Must item.
+  2. B. Keep 180 minutes and cut scope (cut ladder about 20 min, plus dropping bookmarks and ratings about 14 min: about 195, still over).
+  3. C. Hybrid: about 200 minutes plus the cut ladder.
+- Chosen option: **A**, chosen by the user on 2026-12-19 ("Approve, option A"): the budget is extended to about 230 minutes and every Must item stays.
+- Best alternative not chosen: C (hybrid, about 200 minutes plus the cut ladder); B did not fit even with cuts.
+- Reason for choice: The new stack needs two layers (API and UI) and hand-written session and security code, so the re-estimate is 182 build minutes (Phase 2: 133) and 229 total (Phase 2: 180), estimates only.
+- Opportunity cost: Either time (A, C) or functionality (B). My first design would have fit 180 minutes on paper.
+- Expected benefit: A React and JSON API application and a real cloud database, as the user wants.
+- Risks / downsides: Estimates are lower confidence than before (unfamiliar versions, cloud provisioning); elapsed time is still unknown.
+- Validation / evidence: Checkpoints CP1 to CP4 from the Phase 2 plan, re-based after approval.
+- Revisit if: CP1 is later than planned; apply the cut ladder early.
+
+### DEC-021 — Cloud database, Docker's role and the meaning of "no local storage"
+- Date / SDLC phase: 2026-12-19, Design
+- Requirement(s) affected: FR-037, NFR-010, NFR-012, AC-050, AC-054
+- Problem: The user asked for a cloud database and no local storage, and also asked for the Docker engine to be run. Those pull in different directions, and tests need a disposable database.
+- Constraints: The user must create the cloud account and keep the credential; no persistent local data; destructive tests must never touch real data.
+- Options considered:
+  1. Cloud PostgreSQL for all real data; an ephemeral, volume-less Docker PostgreSQL only for automated tests.
+  2. Cloud PostgreSQL for everything, including tests (a second cloud database).
+  3. Local Docker PostgreSQL for development and the cloud only at the end.
+- Chosen option: 1 (proposed). "No local storage" is read as: no database file, no Docker volume, no uploaded or log files, no browser storage of application data; the browser keeps only an HttpOnly session cookie. Tests refuse to run unless the database host is localhost.
+- Best alternative not chosen: 2 (simplest reading of "no local storage", but slower tests and a second connection string to manage).
+- Reason for choice: Honours "cloud database and no local storage" for all real data and uses the Docker engine safely and temporarily.
+- Opportunity cost: A one-time image download, Docker must be running when tests run, and the ephemeral container still uses temporary disk or memory while it runs.
+- Expected benefit: Fast, isolated tests; no risk to cloud data.
+- Risks / downsides: A strict reader of "no local storage" may reject any local database, even temporary; then option 2.
+- Validation / evidence: AC-054 (grep and file listing), AC-050 (restart), test-host guard in the test setup.
+- Revisit if: The user says no local database of any kind, or cloud latency makes tests too slow.
+
+### DEC-022 — Opaque database sessions instead of JWT; CSRF through SameSite and Origin checks
+- Date / SDLC phase: 2026-12-19, Design
+- Requirement(s) affected: FR-002 to FR-004, FR-013, NFR-002, NFR-005; AC-005, AC-006, AC-017
+- Problem: A JSON API with a browser client needs authentication that can be revoked at once (user deleted or role changed) and resists CSRF.
+- Constraints: No browser storage (NFR-012); few dependencies.
+- Options considered:
+  1. Random opaque token in an HttpOnly cookie, SHA-256 stored in a `sessions` table; CSRF defence by SameSite=Lax plus a required matching `Origin` header and JSON content type.
+  2. Stateless signed JWT in a cookie.
+  3. A full auth library.
+- Chosen option: 1.
+- Best alternative not chosen: 3 (more features, more dependency and learning cost).
+- Reason for choice: Revocation is immediate (AC-017) and role changes apply on the next request; no token ever sits in browser storage; small amount of code.
+- Opportunity cost: One database read per request, which adds cloud latency; session code to write and test myself.
+- Expected benefit: A clear security story for the demo and viva.
+- Risks / downsides: Hand-written auth code is a risk; mitigated by the route-sweep test and review of every diff.
+- Validation / evidence: AC-004 to AC-007, AC-017; route-sweep test.
+- Revisit if: Latency from the per-request lookup is a problem; add a short in-memory cache.
