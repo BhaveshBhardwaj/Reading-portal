@@ -196,6 +196,11 @@ describe("signed in", () => {
           books_being_read: 0,
           most_read: [],
           pages_per_day: [],
+          completed_books: 0,
+          total_page_turns: 0,
+          purchases: 0,
+          revenue: 0,
+          categories: [],
         }),
     });
 
